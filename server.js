@@ -18,6 +18,10 @@ app.get("/app.js", (_req, res) => {
   res.sendFile(path.join(__dirname, "app.js"));
 });
 
+app.get("/signature.js", (_req, res) => {
+  res.sendFile(path.join(__dirname, "signature.js"));
+});
+
 app.get("*", (_req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });

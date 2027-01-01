@@ -14,6 +14,14 @@ let tempAvatar = profile.avatar || "";
 let showPaidStamp = false;
 let showSignature = false;
 
+const DEFAULT_PAGE_TITLE = document.title;
+window.addEventListener("beforeprint", () => {
+  document.title = "\u00A0";
+});
+window.addEventListener("afterprint", () => {
+  document.title = DEFAULT_PAGE_TITLE;
+});
+
 function handleLogin() {
   const u = document.getElementById("loginUser").value.trim();
   const p = document.getElementById("loginPass").value;
@@ -264,6 +272,9 @@ function updatePreview(d = getFormData()) {
 
   const sigImg = document.getElementById("p_sigImg");
   if (sigImg) {
+    if (!sigImg.getAttribute("src")) {
+      sigImg.src = window.AUTHORIZED_SIGNATURE_URL || "/assets/aistudio/WhatsApp_Image_2027-01-02_at_12.11.43_AM-removebg_4dec8d3d.png";
+    }
     sigImg.classList.toggle("hidden", !d.showSignature);
   }
 
