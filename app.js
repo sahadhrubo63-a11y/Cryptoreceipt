@@ -59,7 +59,7 @@ function applyProfile() {
   if (profile.avatar) {
     navAv.src = profile.avatar;
     navAv.classList.remove("hidden");
-    logoBox.innerHTML = `<img src="${profile.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;">`;
+    logoBox.innerHTML = `<img src="${profile.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
   } else {
     navAv.classList.add("hidden");
     logoBox.textContent = (profile.officeName || "CR").slice(0, 2).toUpperCase();
@@ -101,14 +101,15 @@ function resetForm() {
   document.getElementById("f_time").value = now.toTimeString().slice(0, 5);
   [
     "f_txid", "f_authBy", "f_senderName", "f_senderPlatform", "f_senderIdVal",
-    "f_receiverName", "f_receiverPlatform", "f_receiverIdVal", "f_sendCrypto",
-    "f_sendCurrency", "f_sendNetwork", "f_recCrypto", "f_recCurrency",
-    "f_recNetwork", "f_payMethod", "f_payUid"
+    "f_receiverName", "f_receiverPlatform", "f_receiverIdVal",
+    "f_sendCrypto", "f_sendCurrency", "f_sendNetwork",
+    "f_recCrypto", "f_recCurrency", "f_recNetwork",
+    "f_exCrypto", "f_exNetwork", "f_payMethod", "f_payUid"
   ].forEach((id) => {
     document.getElementById(id).value = "";
   });
-  document.getElementById("f_convCurrency").value = "BDT";
-  ["f_sendAmt", "f_recAmt", "f_convAmt", "f_fee"].forEach((id) => {
+  document.getElementById("f_exCurrency").value = "BDT";
+  ["f_sendAmt", "f_recAmt", "f_exAmt", "f_fee"].forEach((id) => {
     document.getElementById(id).value = "0";
   });
   calcTotal();
@@ -124,25 +125,25 @@ function toggleIdLabel(who) {
 function toggleAmountBoxes() {
   document.getElementById("box_send").classList.toggle("hidden", !document.getElementById("chk_send").checked);
   document.getElementById("box_receive").classList.toggle("hidden", !document.getElementById("chk_receive").checked);
-  document.getElementById("box_convert").classList.toggle("hidden", !document.getElementById("chk_convert").checked);
+  document.getElementById("box_exchange").classList.toggle("hidden", !document.getElementById("chk_exchange").checked);
   calcTotal();
 }
 
 function calcTotal() {
-  const useConv = document.getElementById("chk_convert").checked;
-  const convAmt = useConv ? (parseFloat(document.getElementById("f_convAmt").value) || 0) : 0;
+  const useEx = document.getElementById("chk_exchange").checked;
+  const exAmt = useEx ? (parseFloat(document.getElementById("f_exAmt").value) || 0) : 0;
   const fee = parseFloat(document.getElementById("f_fee").value) || 0;
-  const totalBDT = convAmt + fee;
+  const totalBDT = exAmt + fee;
 
   document.getElementById("f_total").value = `${totalBDT.toFixed(2)} BDT`;
   updatePreview();
 }
 
 function getFormData() {
-  const useConv = document.getElementById("chk_convert").checked;
-  const convAmt = useConv ? (parseFloat(document.getElementById("f_convAmt").value) || 0) : 0;
+  const useEx = document.getElementById("chk_exchange").checked;
+  const exAmt = useEx ? (parseFloat(document.getElementById("f_exAmt").value) || 0) : 0;
   const fee = parseFloat(document.getElementById("f_fee").value) || 0;
-  const total = convAmt + fee;
+  const total = exAmt + fee;
 
   return {
     receiptId: document.getElementById("f_receiptId").value,
@@ -169,9 +170,11 @@ function getFormData() {
     recCrypto: document.getElementById("f_recCrypto").value,
     recCurrency: document.getElementById("f_recCurrency").value,
     recNetwork: document.getElementById("f_recNetwork").value,
-    useConv,
-    convAmt: convAmt.toFixed(2),
-    convCurrency: document.getElementById("f_convCurrency").value || "BDT",
+    useEx,
+    exAmt: exAmt.toFixed(2),
+    exCrypto: document.getElementById("f_exCrypto").value,
+    exCurrency: document.getElementById("f_exCurrency").value || "BDT",
+    exNetwork: document.getElementById("f_exNetwork").value,
     fee: fee.toFixed(2),
     total,
     payMethod: document.getElementById("f_payMethod").value,
@@ -180,17 +183,17 @@ function getFormData() {
 }
 
 function updatePreview(d = getFormData()) {
-  document.getElementById("p_receiptId").textContent = d.receiptId;
-  document.getElementById("p_type").textContent = d.type;
-  document.getElementById("p_date").textContent = d.date;
-  document.getElementById("p_time").textContent = d.time;
+  document.getElementById("p_receiptId").textContent = d.receiptId || "-";
+  document.getElementById("p_type").textContent = d.type || "-";
+  document.getElementById("p_date").textContent = d.date || "-";
+  document.getElementById("p_time").textContent = d.time || "-";
   document.getElementById("p_sender").textContent = d.senderName || "-";
   document.getElementById("p_senderPlat").textContent = d.senderPlatform || "-";
-  document.getElementById("p_senderIdLbl").textContent = d.senderIdType + ":";
+  document.getElementById("p_senderIdLbl").textContent = d.senderIdType || "Wallet Address";
   document.getElementById("p_senderId").textContent = d.senderIdVal || "-";
   document.getElementById("p_receiver").textContent = d.receiverName || "-";
   document.getElementById("p_receiverPlat").textContent = d.receiverPlatform || "-";
-  document.getElementById("p_receiverIdLbl").textContent = d.receiverIdType + ":";
+  document.getElementById("p_receiverIdLbl").textContent = d.receiverIdType || "Wallet Address";
   document.getElementById("p_receiverId").textContent = d.receiverIdVal || "-";
   document.getElementById("p_payMethod").textContent = d.payMethod || "-";
   document.getElementById("p_payUid").textContent = d.payUid || "-";
@@ -201,13 +204,37 @@ function updatePreview(d = getFormData()) {
 
   let html = "";
   if (d.useSend) {
-    html += `<div class="rcpt-line"><span class="lbl">Sending Amount:</span><span class="val">${d.sendAmt} (${d.sendCrypto || "-"} / ${d.sendCurrency || "-"} | Net: ${d.sendNetwork || "-"})</span></div>`;
+    html += `
+      <div class="amt-card">
+        <div class="amt-card-title">12. Sending Amount</div>
+        <div class="kv-row"><span class="kv-key">Amount</span><span class="kv-val">${d.sendAmt || "0"}</span></div>
+        <div class="kv-row"><span class="kv-key">Crypto Name</span><span class="kv-val">${d.sendCrypto || "-"}</span></div>
+        <div class="kv-row"><span class="kv-key">Currency Name</span><span class="kv-val">${d.sendCurrency || "-"}</span></div>
+        <div class="kv-row"><span class="kv-key">Network Name</span><span class="kv-val">${d.sendNetwork || "-"}</span></div>
+      </div>
+    `;
   }
   if (d.useRec) {
-    html += `<div class="rcpt-line"><span class="lbl">Receive Amount:</span><span class="val">${d.recAmt} (${d.recCrypto || "-"} / ${d.recCurrency || "-"} | Net: ${d.recNetwork || "-"})</span></div>`;
+    html += `
+      <div class="amt-card">
+        <div class="amt-card-title">13. Receive Amount</div>
+        <div class="kv-row"><span class="kv-key">Amount</span><span class="kv-val">${d.recAmt || "0"}</span></div>
+        <div class="kv-row"><span class="kv-key">Crypto Name</span><span class="kv-val">${d.recCrypto || "-"}</span></div>
+        <div class="kv-row"><span class="kv-key">Currency Name</span><span class="kv-val">${d.recCurrency || "-"}</span></div>
+        <div class="kv-row"><span class="kv-key">Network Name</span><span class="kv-val">${d.recNetwork || "-"}</span></div>
+      </div>
+    `;
   }
-  if (d.useConv) {
-    html += `<div class="rcpt-line"><span class="lbl">Convert Amount:</span><span class="val">${d.convAmt} &nbsp; | &nbsp; Currency Name: ${d.convCurrency || "BDT"}</span></div>`;
+  if (d.useEx) {
+    html += `
+      <div class="amt-card">
+        <div class="amt-card-title">14. Exchange Amount</div>
+        <div class="kv-row"><span class="kv-key">Exchange Amount</span><span class="kv-val">${d.exAmt || "0.00"}</span></div>
+        <div class="kv-row"><span class="kv-key">Crypto Name</span><span class="kv-val">${d.exCrypto || "-"}</span></div>
+        <div class="kv-row"><span class="kv-key">Currency Name</span><span class="kv-val">${d.exCurrency || "BDT"}</span></div>
+        <div class="kv-row"><span class="kv-key">Network Name</span><span class="kv-val">${d.exNetwork || "-"}</span></div>
+      </div>
+    `;
   }
   document.getElementById("p_amountsArea").innerHTML = html;
 }
