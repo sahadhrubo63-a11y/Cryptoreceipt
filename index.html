@@ -1,723 +1,298 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CryptoReceipt - Money Receipt & Ledger System</title>
-<style>
-  :root {
-    --primary: #111827;
-    --accent: #2563eb;
-    --bg: #f3f4f6;
-    --card: #ffffff;
-    --border: #e5e7eb;
-    --text: #1f2937;
-    --muted: #6b7280;
-    --buy: #059669;
-    --sell: #dc2626;
-    --transfer: #7c3aed;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; }
-  .hidden { display: none !important; }
-
-  /* Login Screen */
-  #loginScreen {
-    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-    background: linear-gradient(135deg, #0f172a, #1e293b);
-  }
-  .login-box {
-    background: #fff; padding: 32px; border-radius: 12px; width: 100%; max-width: 380px;
-    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
-  }
-  .login-box h1 { font-size: 24px; margin-bottom: 6px; color: var(--primary); text-align: center; }
-  .login-box p { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 24px; }
-  .form-group { margin-bottom: 14px; }
-  .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #374151; }
-  input, select, textarea {
-    width: 100%; padding: 9px 11px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; outline: none;
-  }
-  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-  .btn {
-    padding: 9px 16px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s;
-  }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: #1d4ed8; }
-  .btn-dark { background: var(--primary); color: #fff; }
-  .btn-danger { background: #dc2626; color: #fff; }
-  .btn-outline { background: #fff; border: 1px solid #d1d5db; color: var(--text); }
-  .btn-block { width: 100%; }
-
-  /* Layout */
-  .topbar {
-    background: var(--primary); color: #fff; padding: 12px 24px; display: flex; align-items: center;
-    justify-content: space-between; flex-wrap: wrap; gap: 12px;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
-  .brand img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid #fff; }
-  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-  .nav-btn {
-    background: transparent; color: #d1d5db; border: none; padding: 7px 14px; border-radius: 6px;
-    font-size: 13px; font-weight: 600; cursor: pointer;
-  }
-  .nav-btn.active, .nav-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
-
-  .container { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px;
-    margin-bottom: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-  }
-  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-
-  /* Dashboard KPI & Level Graph */
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
-  .kpi { background: #f9fafb; border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
-  .kpi .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
-  .kpi .val { font-size: 24px; font-weight: 700; margin-top: 6px; }
-  .val.buy { color: var(--buy); }
-  .val.sell { color: var(--sell); }
-  .val.transfer { color: var(--transfer); }
-
-  .graph-row { margin-bottom: 14px; }
-  .graph-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-  .graph-track { width: 100%; height: 22px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
-  .graph-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
-
-  /* Form Grid */
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-  .sub-box {
-    border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: #fafafa; margin-bottom: 14px;
-  }
-  .sub-box h4 { font-size: 13px; margin-bottom: 10px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-  .radio-row { display: flex; gap: 16px; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
-  .radio-row label { display: flex; align-items: center; gap: 5px; cursor: pointer; margin: 0; }
-  .radio-row input { width: auto; }
-
-  /* Classic Horizontal Money Receipt Preview */
-  .receipt-paper {
-    background: #fff; border: 2px solid #111; padding: 26px 32px; max-width: 960px; margin: 0 auto;
-    color: #000; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-  }
-  .rcpt-header {
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px;
-  }
-  .rcpt-brand { display: flex; align-items: center; gap: 12px; }
-  .rcpt-logo {
-    width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid #d1d5db;
-    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; background: #f3f4f6;
-  }
-  .rcpt-title-box {
-    border: 2px solid #000; border-radius: 10px; padding: 8px 26px; font-size: 20px; font-weight: 800;
-    letter-spacing: 1px; text-align: center; align-self: center;
-  }
-  .rcpt-office { text-align: right; max-width: 260px; font-size: 12px; line-height: 1.4; }
-  .rcpt-office h2 { font-size: 18px; margin-bottom: 2px; }
-
-  .rcpt-meta {
-    display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 14px; font-weight: 600;
-  }
-  .rcpt-line {
-    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 10px; font-size: 13px;
-  }
-  .rcpt-line .lbl { font-weight: 600; white-space: nowrap; }
-  .rcpt-line .val {
-    flex: 1; border-bottom: 1px dotted #333; min-width: 120px; padding: 0 6px 2px; font-weight: 500;
-  }
-  .rcpt-amount-box {
-    display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px; flex-wrap: wrap; gap: 20px;
-  }
-  .amount-pill { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
-  .amount-pill .box {
-    border: 2px solid #000; padding: 6px 18px; min-width: 160px; font-size: 18px; text-align: center;
-  }
-  .sig-block { text-align: center; font-size: 12px; font-weight: 600; min-width: 160px; }
-  .sig-line { border-top: 1px solid #000; padding-top: 5px; margin-top: 28px; }
-
-  /* Table */
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-  th { background: #f9fafb; font-weight: 600; }
-  .badge { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; color: #fff; }
-  .badge-Buy { background: var(--buy); }
-  .badge-Sell { background: var(--sell); }
-  .badge-Transfer { background: var(--transfer); }
-
-  @media print {
-    body { background: #fff; }
-    .no-print, .topbar, #loginScreen { display: none !important; }
-    .container { margin: 0; padding: 0; max-width: 100%; }
-    .receipt-paper { box-shadow: none; border: 2px solid #000; width: 100%; max-width: 100%; margin: 0; }
-    .card { border: none; box-shadow: none; padding: 0; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoReceipt - Money Receipt &amp; Ledger System</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- LOGIN SCREEN -->
-<div id="loginScreen">
-  <div class="login-box">
-    <h1>CryptoReceipt</h1>
-    <p>Sign in to manage money receipts &amp; analytics</p>
-    <div class="form-group">
-      <label>Username</label>
-      <input type="text" id="loginUser" value="admin" placeholder="Enter username">
-    </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="loginPass" value="admin123" placeholder="Enter password">
-    </div>
-    <button class="btn btn-primary btn-block" onclick="handleLogin()">Sign In</button>
-    <p style="margin-top:12px; font-size:11px;">Default: <b>admin</b> / <b>admin123</b></p>
-  </div>
-</div>
-
-<!-- MAIN APP -->
-<div id="mainApp" class="hidden">
-  <header class="topbar no-print">
-    <div class="brand">
-      <img id="navAvatar" src="" alt="" class="hidden">
-      <span id="navBrandName">CryptoReceipt</span>
-    </div>
-    <nav class="nav-tabs">
-      <button class="nav-btn active" onclick="showTab('dashboard', this)">Dashboard</button>
-      <button class="nav-btn" onclick="showTab('generate', this)">Generate Receipt</button>
-      <button class="nav-btn" onclick="showTab('records', this)">Records</button>
-      <button class="nav-btn" onclick="showTab('profile', this)">Profile Settings</button>
-      <button class="nav-btn" style="color:#fca5a5;" onclick="handleLogout()">Logout</button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <!-- TAB 1: DASHBOARD -->
-    <section id="tab-dashboard" class="tab-section">
-      <div class="card">
-        <div class="card-title">
-          <span>Financial Overview &amp; Profit/Loss</span>
-          <select id="dashFilter" style="width:auto;" onchange="renderDashboard()">
-            <option value="all">All Time</option>
-            <option value="daily">Daily (Today)</option>
-            <option value="monthly">Monthly (This Month)</option>
-            <option value="yearly">Yearly (This Year)</option>
-          </select>
-        </div>
-        <div class="grid-4">
-          <div class="kpi"><div class="label">Total Buy</div><div class="val buy" id="kpiBuy">0.00</div></div>
-          <div class="kpi"><div class="label">Total Sell</div><div class="val sell" id="kpiSell">0.00</div></div>
-          <div class="kpi"><div class="label">Total Transfer</div><div class="val transfer" id="kpiTransfer">0.00</div></div>
-          <div class="kpi"><div class="label">Net Profit / Loss</div><div class="val" id="kpiPL">0.00</div></div>
-        </div>
-        <h4 style="font-size:14px; margin-bottom:12px;">Volume &amp; Profit Level Graph</h4>
-        <div class="graph-row">
-          <div class="graph-label"><span>Buy Volume</span><span id="lblBuy">0.00</span></div>
-          <div class="graph-track"><div class="graph-fill" id="barBuy" style="width:0%; background:var(--buy);"></div></div>
-        </div>
-        <div class="graph-row">
-          <div class="graph-label"><span>Sell Volume</span><span id="lblSell">0.00</span></div>
-          <div class="graph-track"><div class="graph-fill" id="barSell" style="width:0%; background:var(--sell);"></div></div>
-        </div>
-        <div class="graph-row">
-          <div class="graph-label"><span>Transfer Volume</span><span id="lblTransfer">0.00</span></div>
-          <div class="graph-track"><div class="graph-fill" id="barTransfer" style="width:0%; background:var(--transfer);"></div></div>
-        </div>
-        <div class="graph-row">
-          <div class="graph-label"><span>Profit / Loss Magnitude (Sell − Buy)</span><span id="lblPL">0.00</span></div>
-          <div class="graph-track"><div class="graph-fill" id="barPL" style="width:0%; background:var(--accent);"></div></div>
-        </div>
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h1>CryptoReceipt</h1>
+      <p>Sign in to manage money receipts &amp; analytics</p>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="loginUser" value="admin" placeholder="Enter username">
       </div>
-    </section>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" value="admin123" placeholder="Enter password">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="handleLogin()">Sign In</button>
+      <p style="margin-top:12px; font-size:11px;">Default: <b>admin</b> / <b>admin123</b></p>
+    </div>
+  </div>
 
-    <!-- TAB 2: GENERATE RECEIPT -->
-    <section id="tab-generate" class="tab-section hidden">
-      <div class="card no-print">
-        <div class="card-title">
-          <span>Create New Money Receipt</span>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-outline" onclick="resetForm()">New Receipt</button>
-            <button class="btn btn-primary" onclick="saveAndPreview()">Save &amp; Update Receipt</button>
-            <button class="btn btn-dark" onclick="window.print()">Print Receipt</button>
-          </div>
-        </div>
+  <!-- MAIN APP -->
+  <div id="mainApp" class="hidden">
+    <header class="topbar no-print">
+      <div class="brand">
+        <img id="navAvatar" src="" alt="" class="hidden">
+        <span id="navBrandName">CryptoReceipt</span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" onclick="showTab('dashboard', this)">Dashboard</button>
+        <button class="nav-btn" onclick="showTab('generate', this)">Generate Receipt</button>
+        <button class="nav-btn" onclick="showTab('records', this)">Records</button>
+        <button class="nav-btn" onclick="showTab('profile', this)">Profile Settings</button>
+        <button class="nav-btn" style="color:#fca5a5;" onclick="handleLogout()">Logout</button>
+      </nav>
+    </header>
 
-        <div class="grid-3" style="margin-bottom:14px;">
-          <div class="form-group"><label>1. Receipt ID</label><input id="f_receiptId" readonly></div>
-          <div class="form-group"><label>3. Transaction Date</label><input type="date" id="f_date" oninput="updatePreview()"></div>
-          <div class="form-group"><label>4. Transaction Time</label><input type="time" id="f_time" oninput="updatePreview()"></div>
-          <div class="form-group">
-            <label>5. Transaction Type</label>
-            <select id="f_type" onchange="updatePreview()">
-              <option value="Buy">Buy</option>
-              <option value="Sell">Sell</option>
-              <option value="Transfer">Transfer</option>
+    <main class="container">
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-section">
+        <div class="card">
+          <div class="card-title">
+            <span>Financial Overview &amp; Profit/Loss</span>
+            <select id="dashFilter" style="width:auto;" onchange="renderDashboard()">
+              <option value="all">All Time</option>
+              <option value="daily">Daily (Today)</option>
+              <option value="monthly">Monthly (This Month)</option>
+              <option value="yearly">Yearly (This Year)</option>
             </select>
           </div>
-          <div class="form-group"><label>19. Transaction ID (TXID)</label><input id="f_txid" placeholder="e.g. TXN982342" oninput="updatePreview()"></div>
-          <div class="form-group"><label>22. Authorized By</label><input id="f_authBy" placeholder="Authorized name" oninput="updatePreview()"></div>
-        </div>
+          <div class="grid-4">
+            <div class="kpi"><div class="label">Total Buy</div><div class="val buy" id="kpiBuy">0.00</div></div>
+            <div class="kpi"><div class="label">Total Sell</div><div class="val sell" id="kpiSell">0.00</div></div>
+            <div class="kpi"><div class="label">Total Transfer</div><div class="val transfer" id="kpiTransfer">0.00</div></div>
+            <div class="kpi"><div class="label">Net Profit / Loss</div><div class="val" id="kpiPL">0.00</div></div>
+          </div>
 
-        <div class="grid-2">
-          <!-- Sender -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h4>Buy / Sell / Transfer Pie Chart</h4>
+              <div class="pie-wrap">
+                <div class="pie-circle" id="pieChart"></div>
+                <div class="pie-legend">
+                  <div class="legend-item">
+                    <span class="legend-dot" style="background:var(--buy);"></span>
+                    <span>Buy: <b id="pieBuyLbl">0.00 (0%)</b></span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-dot" style="background:var(--sell);"></span>
+                    <span>Sell: <b id="pieSellLbl">0.00 (0%)</b></span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-dot" style="background:var(--transfer);"></span>
+                    <span>Transfer: <b id="pieTransferLbl">0.00 (0%)</b></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <h4>Profit / Loss Line Graph</h4>
+              <div class="line-chart-wrap" id="lineChartWrap"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GENERATE RECEIPT -->
+      <section id="tab-generate" class="tab-section hidden">
+        <div class="card no-print">
+          <div class="card-title">
+            <span>Create New Money Receipt</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="resetForm()">New Receipt</button>
+              <button class="btn btn-primary" onclick="saveAndPreview()">Save &amp; Update Receipt</button>
+              <button class="btn btn-dark" onclick="window.print()">Print Receipt</button>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div class="form-group"><label>1. Receipt ID</label><input id="f_receiptId" readonly></div>
+            <div class="form-group"><label>3. Transaction Date</label><input type="date" id="f_date" oninput="updatePreview()"></div>
+            <div class="form-group"><label>4. Transaction Time</label><input type="time" id="f_time" oninput="updatePreview()"></div>
+            <div class="form-group">
+              <label>5. Transaction Type</label>
+              <select id="f_type" onchange="updatePreview()">
+                <option value="Buy">Buy</option>
+                <option value="Sell">Sell</option>
+                <option value="Transfer">Transfer</option>
+              </select>
+            </div>
+            <div class="form-group"><label>19. Transaction ID (TXID)</label><input id="f_txid" placeholder="e.g. TXN982342" oninput="updatePreview()"></div>
+            <div class="form-group"><label>22. Authorized By</label><input id="f_authBy" placeholder="Authorized name" oninput="updatePreview()"></div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Sender -->
+            <div class="sub-box">
+              <h4>Sender Details</h4>
+              <div class="form-group"><label>6. Sender Name</label><input id="f_senderName" oninput="updatePreview()"></div>
+              <div class="form-group"><label>6. Sending Platform Name</label><input id="f_senderPlatform" placeholder="Binance / Bybit / Trust Wallet" oninput="updatePreview()"></div>
+              <div class="radio-row">
+                <label><input type="radio" name="senderIdType" value="Wallet Address" checked onchange="toggleIdLabel('sender')"> Wallet Address</label>
+                <label><input type="radio" name="senderIdType" value="UID" onchange="toggleIdLabel('sender')"> UID</label>
+              </div>
+              <div class="form-group"><label id="lbl_senderId">7. Sender Wallet Address</label><input id="f_senderIdVal" oninput="updatePreview()"></div>
+            </div>
+
+            <!-- Receiver -->
+            <div class="sub-box">
+              <h4>Receiver Details</h4>
+              <div class="form-group"><label>8. Receiver Name</label><input id="f_receiverName" oninput="updatePreview()"></div>
+              <div class="form-group"><label>6. Receive Platform Name</label><input id="f_receiverPlatform" placeholder="Binance / bKash / Bank" oninput="updatePreview()"></div>
+              <div class="radio-row">
+                <label><input type="radio" name="receiverIdType" value="Wallet Address" checked onchange="toggleIdLabel('receiver')"> Wallet Address</label>
+                <label><input type="radio" name="receiverIdType" value="UID" onchange="toggleIdLabel('receiver')"> UID</label>
+              </div>
+              <div class="form-group"><label id="lbl_receiverId">7. Receiver Wallet Address</label><input id="f_receiverIdVal" oninput="updatePreview()"></div>
+            </div>
+          </div>
+
+          <!-- Amount Selection -->
           <div class="sub-box">
-            <h4>Sender Details</h4>
-            <div class="form-group"><label>6. Sender Name</label><input id="f_senderName" oninput="updatePreview()"></div>
-            <div class="form-group"><label>6. Sending Platform Name</label><input id="f_senderPlatform" placeholder="Binance / Bybit / Trust Wallet" oninput="updatePreview()"></div>
+            <h4>Amount Section Selection (12 / 13 / 14)</h4>
             <div class="radio-row">
-              <label><input type="radio" name="senderIdType" value="Wallet Address" checked onchange="toggleIdLabel('sender')"> Wallet Address</label>
-              <label><input type="radio" name="senderIdType" value="UID" onchange="toggleIdLabel('sender')"> UID</label>
+              <label><input type="checkbox" id="chk_send" checked onchange="toggleAmountBoxes()"> 12. Sending Amount</label>
+              <label><input type="checkbox" id="chk_receive" onchange="toggleAmountBoxes()"> 13. Receive Amount</label>
+              <label><input type="checkbox" id="chk_exchange" onchange="toggleAmountBoxes()"> 14. Exchange Amount</label>
             </div>
-            <div class="form-group"><label id="lbl_senderId">7. Sender Wallet Address</label><input id="f_senderIdVal" oninput="updatePreview()"></div>
-          </div>
-
-          <!-- Receiver -->
-          <div class="sub-box">
-            <h4>Receiver Details</h4>
-            <div class="form-group"><label>8. Receiver Name</label><input id="f_receiverName" oninput="updatePreview()"></div>
-            <div class="form-group"><label>6. Receive Platform Name</label><input id="f_receiverPlatform" placeholder="Binance / bKash / Bank" oninput="updatePreview()"></div>
-            <div class="radio-row">
-              <label><input type="radio" name="receiverIdType" value="Wallet Address" checked onchange="toggleIdLabel('receiver')"> Wallet Address</label>
-              <label><input type="radio" name="receiverIdType" value="UID" onchange="toggleIdLabel('receiver')"> UID</label>
+            <div id="box_send" class="grid-4" style="margin-bottom:10px;">
+              <div class="form-group"><label>Sending Amount (Crypto/Currency)</label><input type="number" step="any" id="f_sendAmt" value="0" oninput="calcTotal()"></div>
+              <div class="form-group"><label>Crypto Name</label><input id="f_sendCrypto" placeholder="USDT / BTC" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Currency Name</label><input id="f_sendCurrency" placeholder="USD / BDT" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Network Name</label><input id="f_sendNetwork" placeholder="TRC20 / BEP20" oninput="updatePreview()"></div>
             </div>
-            <div class="form-group"><label id="lbl_receiverId">7. Receiver Wallet Address</label><input id="f_receiverIdVal" oninput="updatePreview()"></div>
-          </div>
-        </div>
-
-        <!-- Amount Mode Selection -->
-        <div class="sub-box">
-          <h4>Amount Section Selection (12 / 13 / 14)</h4>
-          <div class="radio-row">
-            <label><input type="checkbox" id="chk_send" checked onchange="toggleAmountBoxes()"> 12. Sending Amount</label>
-            <label><input type="checkbox" id="chk_receive" onchange="toggleAmountBoxes()"> 13. Receive Amount</label>
-            <label><input type="checkbox" id="chk_exchange" onchange="toggleAmountBoxes()"> 14. Exchange Amount</label>
-          </div>
-          <div id="box_send" class="grid-4" style="margin-bottom:10px;">
-            <div class="form-group"><label>Sending Amount (Crypto/Currency)</label><input type="number" step="any" id="f_sendAmt" value="0" oninput="calcTotal()"></div>
-            <div class="form-group"><label>Crypto Name</label><input id="f_sendCrypto" placeholder="USDT / BTC" oninput="updatePreview()"></div>
-            <div class="form-group"><label>Currency Name</label><input id="f_sendCurrency" placeholder="USD / BDT" oninput="updatePreview()"></div>
-            <div class="form-group"><label>Network Name</label><input id="f_sendNetwork" placeholder="TRC20 / BEP20" oninput="updatePreview()"></div>
-          </div>
-          <div id="box_receive" class="grid-4 hidden" style="margin-bottom:10px;">
-            <div class="form-group"><label>Receive Amount (USDT/USD)</label><input type="number" step="any" id="f_recAmt" value="0" oninput="calcTotal()"></div>
-            <div class="form-group"><label>Crypto Name</label><input id="f_recCrypto" placeholder="USDT" oninput="updatePreview()"></div>
-            <div class="form-group"><label>Currency Name</label><input id="f_recCurrency" placeholder="USD" oninput="updatePreview()"></div>
-            <div class="form-group"><label>Network Name</label><input id="f_recNetwork" placeholder="TRC20" oninput="updatePreview()"></div>
-          </div>
-          <div id="box_exchange" class="grid-4 hidden">
-            <div class="form-group"><label>Exchange Amount</label><input type="number" step="any" id="f_exAmt" value="0" oninput="calcTotal()"></div>
-            <div class="form-group"><label>Crypto Name</label><input id="f_exCrypto" placeholder="BTC / ETH" oninput="updatePreview()"></div>
-            <div class="form-group"><label>Currency Name</label><input id="f_exCurrency" placeholder="USD / BDT" oninput="updatePreview()"></div>
-            <div class="form-group"><label>Network Name</label><input id="f_exNetwork" placeholder="ERC20" oninput="updatePreview()"></div>
-          </div>
-        </div>
-
-        <div class="grid-4">
-          <div class="form-group"><label>15. Transaction Fee</label><input type="number" step="any" id="f_fee" value="0" oninput="calcTotal()"></div>
-          <div class="form-group"><label>16. Total Amount</label><input type="number" step="any" id="f_total" value="0" readonly></div>
-          <div class="form-group"><label>17. Payment Method</label><input id="f_payMethod" placeholder="bKash / Nagad / Bank / Binance Pay" oninput="updatePreview()"></div>
-          <div class="form-group"><label>Payment UID</label><input id="f_payUid" placeholder="Payment UID / Acc No" oninput="updatePreview()"></div>
-        </div>
-      </div>
-
-      <!-- LIVE RECEIPT PREVIEW -->
-      <div class="receipt-paper" id="receiptArea">
-        <div class="rcpt-header">
-          <div class="rcpt-brand">
-            <div class="rcpt-logo" id="p_logoBox">CR</div>
-            <div>
-              <div style="font-weight:800; font-size:15px;" id="p_brandLeft">CryptoReceipt</div>
-              <div style="font-size:11px; color:#555;">Digital Transaction Slip</div>
+            <div id="box_receive" class="grid-4 hidden" style="margin-bottom:10px;">
+              <div class="form-group"><label>Receive Amount (USDT/USD)</label><input type="number" step="any" id="f_recAmt" value="0" oninput="calcTotal()"></div>
+              <div class="form-group"><label>Crypto Name</label><input id="f_recCrypto" placeholder="USDT" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Currency Name</label><input id="f_recCurrency" placeholder="USD" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Network Name</label><input id="f_recNetwork" placeholder="TRC20" oninput="updatePreview()"></div>
+            </div>
+            <div id="box_exchange" class="grid-4 hidden">
+              <div class="form-group"><label>Exchange Amount</label><input type="number" step="any" id="f_exAmt" value="0" oninput="calcTotal()"></div>
+              <div class="form-group"><label>Crypto Name</label><input id="f_exCrypto" placeholder="BTC / ETH" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Currency Name</label><input id="f_exCurrency" placeholder="USD / BDT" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Network Name</label><input id="f_exNetwork" placeholder="ERC20" oninput="updatePreview()"></div>
             </div>
           </div>
-          <div class="rcpt-title-box">MONEY RECEIPT</div>
-          <div class="rcpt-office">
-            <h2 id="p_officeName">CryptoReceipt Office</h2>
-            <div id="p_officeAddr">Khulna, Bangladesh</div>
+
+          <div class="grid-4">
+            <div class="form-group"><label>15. Transaction Fee</label><input type="number" step="any" id="f_fee" value="0" oninput="calcTotal()"></div>
+            <div class="form-group"><label>16. Total Amount</label><input type="number" step="any" id="f_total" value="0" readonly></div>
+            <div class="form-group"><label>17. Payment Method</label><input id="f_payMethod" placeholder="bKash / Nagad / Bank / Binance Pay" oninput="updatePreview()"></div>
+            <div class="form-group"><label>Payment UID</label><input id="f_payUid" placeholder="Payment UID / Acc No" oninput="updatePreview()"></div>
           </div>
         </div>
 
-        <div class="rcpt-meta">
-          <div>Receipt ID: <span id="p_receiptId"></span></div>
-          <div>Type: <span id="p_type"></span></div>
-          <div>Date: <span id="p_date"></span> &nbsp; Time: <span id="p_time"></span></div>
-        </div>
-
-        <div class="rcpt-line">
-          <span class="lbl">Sender:</span><span class="val" id="p_sender"></span>
-          <span class="lbl">Platform:</span><span class="val" id="p_senderPlat"></span>
-          <span class="lbl" id="p_senderIdLbl">Wallet/UID:</span><span class="val" id="p_senderId"></span>
-        </div>
-        <div class="rcpt-line">
-          <span class="lbl">Receiver:</span><span class="val" id="p_receiver"></span>
-          <span class="lbl">Platform:</span><span class="val" id="p_receiverPlat"></span>
-          <span class="lbl" id="p_receiverIdLbl">Wallet/UID:</span><span class="val" id="p_receiverId"></span>
-        </div>
-        <div id="p_amountsArea"></div>
-        <div class="rcpt-line">
-          <span class="lbl">Payment Method:</span><span class="val" id="p_payMethod"></span>
-          <span class="lbl">Payment UID:</span><span class="val" id="p_payUid"></span>
-          <span class="lbl">TXN ID:</span><span class="val" id="p_txid"></span>
-        </div>
-        <div class="rcpt-line">
-          <span class="lbl">Transaction Fee:</span><span class="val" id="p_fee"></span>
-        </div>
-
-        <div class="rcpt-amount-box">
-          <div class="amount-pill">
-            <span>Total Amount</span>
-            <div class="box" id="p_total">0.00</div>
+        <!-- LIVE RECEIPT PREVIEW -->
+        <div class="receipt-paper" id="receiptArea">
+          <div class="rcpt-header">
+            <div class="rcpt-brand">
+              <div class="rcpt-logo" id="p_logoBox">CR</div>
+              <div>
+                <div style="font-weight:800; font-size:15px;" id="p_brandLeft">CryptoReceipt</div>
+                <div style="font-size:11px; color:#555555;">Digital Transaction Slip</div>
+              </div>
+            </div>
+            <div class="rcpt-title-box">MONEY RECEIPT</div>
+            <div class="rcpt-office">
+              <h2 id="p_officeName">CryptoReceipt Office</h2>
+              <div id="p_officeAddr">Khulna, Bangladesh</div>
+            </div>
           </div>
-          <div class="sig-block">
-            <div class="sig-line">Received By</div>
+
+          <div class="rcpt-meta">
+            <div>Receipt ID: <span id="p_receiptId"></span></div>
+            <div>Type: <span id="p_type"></span></div>
+            <div>Date: <span id="p_date"></span> &nbsp; Time: <span id="p_time"></span></div>
           </div>
-          <div class="sig-block">
-            <div style="font-size:12px; min-height:16px;" id="p_authBy"></div>
-            <div class="sig-line" style="margin-top:12px;">Authorized Signature</div>
+
+          <div class="rcpt-line">
+            <span class="lbl">Sender:</span><span class="val" id="p_sender"></span>
+            <span class="lbl">Platform:</span><span class="val" id="p_senderPlat"></span>
+            <span class="lbl" id="p_senderIdLbl">Wallet/UID:</span><span class="val" id="p_senderId"></span>
+          </div>
+          <div class="rcpt-line">
+            <span class="lbl">Receiver:</span><span class="val" id="p_receiver"></span>
+            <span class="lbl">Platform:</span><span class="val" id="p_receiverPlat"></span>
+            <span class="lbl" id="p_receiverIdLbl">Wallet/UID:</span><span class="val" id="p_receiverId"></span>
+          </div>
+          <div id="p_amountsArea"></div>
+          <div class="rcpt-line">
+            <span class="lbl">Payment Method:</span><span class="val" id="p_payMethod"></span>
+            <span class="lbl">Payment UID:</span><span class="val" id="p_payUid"></span>
+            <span class="lbl">TXN ID:</span><span class="val" id="p_txid"></span>
+          </div>
+          <div class="rcpt-line">
+            <span class="lbl">Transaction Fee:</span><span class="val" id="p_fee"></span>
+          </div>
+
+          <div class="rcpt-amount-box">
+            <div class="amount-pill">
+              <span>Total Amount</span>
+              <div class="box" id="p_total">0.00</div>
+            </div>
+            <div class="sig-block">
+              <div class="sig-line">Received By</div>
+            </div>
+            <div class="sig-block">
+              <div style="font-size:12px; min-height:16px;" id="p_authBy"></div>
+              <div class="sig-line" style="margin-top:12px;">Authorized Signature</div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 3: RECORDS -->
-    <section id="tab-records" class="tab-section hidden">
-      <div class="card">
-        <div class="card-title">
-          <span>Saved Receipt Records</span>
-          <input type="text" id="searchReceipt" placeholder="Search by Receipt ID..." style="max-width:260px;" oninput="renderRecords()">
+      <!-- TAB 3: RECORDS -->
+      <section id="tab-records" class="tab-section hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Saved Receipt Records</span>
+            <input type="text" id="searchReceipt" placeholder="Search by Receipt ID..." style="max-width:260px;" oninput="renderRecords()">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Receipt ID</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Sender</th>
+                  <th>Receiver</th>
+                  <th>Total</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Receipt ID</th>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Sender</th>
-                <th>Receiver</th>
-                <th>Total</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="recordsBody"></tbody>
-          </table>
+      </section>
+
+      <!-- TAB 4: PROFILE SETTINGS -->
+      <section id="tab-profile" class="tab-section hidden">
+        <div class="card" style="max-width:600px;">
+          <div class="card-title">Profile &amp; Office Settings</div>
+          <div class="form-group">
+            <label>Business / Office Name</label>
+            <input id="set_officeName" placeholder="CryptoReceipt Office">
+          </div>
+          <div class="form-group">
+            <label>Office Address (Shown on Receipt Header)</label>
+            <textarea id="set_officeAddr" rows="3" placeholder="Enter full office address..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Profile Picture / Logo (Upload Image)</label>
+            <input type="file" accept="image/*" id="set_avatarFile" onchange="previewAvatarUpload(event)">
+          </div>
+          <div class="form-group">
+            <label>Change Login Password (Optional)</label>
+            <input type="password" id="set_newPass" placeholder="Leave blank to keep current password">
+          </div>
+          <button class="btn btn-primary" onclick="saveProfile()">Save Settings</button>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
+  </div>
 
-    <!-- TAB 4: PROFILE SETTINGS -->
-    <section id="tab-profile" class="tab-section hidden">
-      <div class="card" style="max-width:600px;">
-        <div class="card-title">Profile &amp; Office Settings</div>
-        <div class="form-group">
-          <label>Business / Office Name</label>
-          <input id="set_officeName" placeholder="CryptoReceipt Office">
-        </div>
-        <div class="form-group">
-          <label>Office Address (Shown on Receipt Header)</label>
-          <textarea id="set_officeAddr" rows="3" placeholder="Enter full office address..."></textarea>
-        </div>
-        <div class="form-group">
-          <label>Profile Picture / Logo (Upload Image)</label>
-          <input type="file" accept="image/*" id="set_avatarFile" onchange="previewAvatarUpload(event)">
-        </div>
-        <div class="form-group">
-          <label>Change Login Password (Optional)</label>
-          <input type="password" id="set_newPass" placeholder="Leave blank to keep current password">
-        </div>
-        <button class="btn btn-primary" onclick="saveProfile()">Save Settings</button>
-      </div>
-    </section>
-  </main>
-</div>
-
-<script>
-  const KEYS = {
-    AUTH: 'cr_auth_pass',
-    PROFILE: 'cr_profile',
-    RECORDS: 'cr_records'
-  };
-
-  let profile = JSON.parse(localStorage.getItem(KEYS.PROFILE)) || {
-    officeName: 'CryptoReceipt',
-    officeAddr: 'Khulna, Bangladesh',
-    avatar: ''
-  };
-  let records = JSON.parse(localStorage.getItem(KEYS.RECORDS)) || [];
-  let tempAvatar = profile.avatar || '';
-
-  function handleLogin() {
-    const u = document.getElementById('loginUser').value.trim();
-    const p = document.getElementById('loginPass').value;
-    const savedPass = localStorage.getItem(KEYS.AUTH) || 'admin123';
-    if (u === 'admin' && p === savedPass) {
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('mainApp').classList.remove('hidden');
-      initApp();
-    } else {
-      alert('Invalid username or password!');
-    }
-  }
-
-  function handleLogout() {
-    document.getElementById('mainApp').classList.add('hidden');
-    document.getElementById('loginScreen').classList.remove('hidden');
-  }
-
-  function initApp() {
-    applyProfile();
-    resetForm();
-    renderDashboard();
-    renderRecords();
-  }
-
-  function showTab(tab, btn) {
-    document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
-    document.getElementById('tab-' + tab).classList.remove('hidden');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    if (tab === 'dashboard') renderDashboard();
-    if (tab === 'records') renderRecords();
-  }
-
-  function applyProfile() {
-    document.getElementById('navBrandName').textContent = profile.officeName;
-    document.getElementById('p_brandLeft').textContent = profile.officeName;
-    document.getElementById('p_officeName').textContent = profile.officeName;
-    document.getElementById('p_officeAddr').textContent = profile.officeAddr;
-    document.getElementById('set_officeName').value = profile.officeName;
-    document.getElementById('set_officeAddr').value = profile.officeAddr;
-
-    const navAv = document.getElementById('navAvatar');
-    const logoBox = document.getElementById('p_logoBox');
-    if (profile.avatar) {
-      navAv.src = profile.avatar;
-      navAv.classList.remove('hidden');
-      logoBox.innerHTML = `<img src="${profile.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;">`;
-    } else {
-      navAv.classList.add('hidden');
-      logoBox.textContent = (profile.officeName || 'CR').slice(0,2).toUpperCase();
-    }
-  }
-
-  function previewAvatarUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => { tempAvatar = ev.target.result; };
-    reader.readAsDataURL(file);
-  }
-
-  function saveProfile() {
-    profile.officeName = document.getElementById('set_officeName').value.trim() || 'CryptoReceipt';
-    profile.officeAddr = document.getElementById('set_officeAddr').value.trim();
-    profile.avatar = tempAvatar;
-    localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile));
-    const np = document.getElementById('set_newPass').value;
-    if (np) {
-      localStorage.setItem(KEYS.AUTH, np);
-      document.getElementById('set_newPass').value = '';
-    }
-    applyProfile();
-    alert('Profile settings saved!');
-  }
-
-  function genReceiptId() {
-    return 'CR-' + Date.now().toString().slice(-6);
-  }
-
-  function resetForm() {
-    const now = new Date();
-    document.getElementById('f_receiptId').value = genReceiptId();
-    document.getElementById('f_date').value = now.toISOString().slice(0,10);
-    document.getElementById('f_time').value = now.toTimeString().slice(0,5);
-    ['f_txid','f_authBy','f_senderName','f_senderPlatform','f_senderIdVal','f_receiverName','f_receiverPlatform','f_receiverIdVal',
-     'f_sendCrypto','f_sendCurrency','f_sendNetwork','f_recCrypto','f_recCurrency','f_recNetwork','f_exCrypto','f_exCurrency','f_exNetwork',
-     'f_payMethod','f_payUid'].forEach(id => document.getElementById(id).value = '');
-    ['f_sendAmt','f_recAmt','f_exAmt','f_fee','f_total'].forEach(id => document.getElementById(id).value = '0');
-    updatePreview();
-  }
-
-  function toggleIdLabel(who) {
-    const val = document.querySelector(`input[name="${who}IdType"]:checked`).value;
-    document.getElementById(`lbl_${who}Id`).textContent = `7. ${who === 'sender' ? 'Sender' : 'Receiver'} ${val}`;
-    updatePreview();
-  }
-
-  function toggleAmountBoxes() {
-    document.getElementById('box_send').classList.toggle('hidden', !document.getElementById('chk_send').checked);
-    document.getElementById('box_receive').classList.toggle('hidden', !document.getElementById('chk_receive').checked);
-    document.getElementById('box_exchange').classList.toggle('hidden', !document.getElementById('chk_exchange').checked);
-    calcTotal();
-  }
-
-  function calcTotal() {
-    let base = 0;
-    if (document.getElementById('chk_send').checked) base += parseFloat(document.getElementById('f_sendAmt').value) || 0;
-    if (document.getElementById('chk_receive').checked) base += parseFloat(document.getElementById('f_recAmt').value) || 0;
-    if (document.getElementById('chk_exchange').checked) base += parseFloat(document.getElementById('f_exAmt').value) || 0;
-    const fee = parseFloat(document.getElementById('f_fee').value) || 0;
-    document.getElementById('f_total').value = (base + fee).toFixed(2);
-    updatePreview();
-  }
-
-  function getFormData() {
-    return {
-      receiptId: document.getElementById('f_receiptId').value,
-      date: document.getElementById('f_date').value,
-      time: document.getElementById('f_time').value,
-      type: document.getElementById('f_type').value,
-      txid: document.getElementById('f_txid').value,
-      authBy: document.getElementById('f_authBy').value,
-      senderName: document.getElementById('f_senderName').value,
-      senderPlatform: document.getElementById('f_senderPlatform').value,
-      senderIdType: document.querySelector('input[name="senderIdType"]:checked').value,
-      senderIdVal: document.getElementById('f_senderIdVal').value,
-      receiverName: document.getElementById('f_receiverName').value,
-      receiverPlatform: document.getElementById('f_receiverPlatform').value,
-      receiverIdType: document.querySelector('input[name="receiverIdType"]:checked').value,
-      receiverIdVal: document.getElementById('f_receiverIdVal').value,
-      useSend: document.getElementById('chk_send').checked,
-      sendAmt: document.getElementById('f_sendAmt').value,
-      sendCrypto: document.getElementById('f_sendCrypto').value,
-      sendCurrency: document.getElementById('f_sendCurrency').value,
-      sendNetwork: document.getElementById('f_sendNetwork').value,
-      useRec: document.getElementById('chk_receive').checked,
-      recAmt: document.getElementById('f_recAmt').value,
-      recCrypto: document.getElementById('f_recCrypto').value,
-      recCurrency: document.getElementById('f_recCurrency').value,
-      recNetwork: document.getElementById('f_recNetwork').value,
-      useEx: document.getElementById('chk_exchange').checked,
-      exAmt: document.getElementById('f_exAmt').value,
-      exCrypto: document.getElementById('f_exCrypto').value,
-      exCurrency: document.getElementById('f_exCurrency').value,
-      exNetwork: document.getElementById('f_exNetwork').value,
-      fee: document.getElementById('f_fee').value,
-      total: parseFloat(document.getElementById('f_total').value) || 0,
-      payMethod: document.getElementById('f_payMethod').value,
-      payUid: document.getElementById('f_payUid').value
-    };
-  }
-
-  function updatePreview(d = getFormData()) {
-    document.getElementById('p_receiptId').textContent = d.receiptId;
-    document.getElementById('p_type').textContent = d.type;
-    document.getElementById('p_date').textContent = d.date;
-    document.getElementById('p_time').textContent = d.time;
-    document.getElementById('p_sender').textContent = d.senderName || '-';
-    document.getElementById('p_senderPlat').textContent = d.senderPlatform || '-';
-    document.getElementById('p_senderIdLbl').textContent = d.senderIdType + ':';
-    document.getElementById('p_senderId').textContent = d.senderIdVal || '-';
-    document.getElementById('p_receiver').textContent = d.receiverName || '-';
-    document.getElementById('p_receiverPlat').textContent = d.receiverPlatform || '-';
-    document.getElementById('p_receiverIdLbl').textContent = d.receiverIdType + ':';
-    document.getElementById('p_receiverId').textContent = d.receiverIdVal || '-';
-    document.getElementById('p_payMethod').textContent = d.payMethod || '-';
-    document.getElementById('p_payUid').textContent = d.payUid || '-';
-    document.getElementById('p_txid').textContent = d.txid || '-';
-    document.getElementById('p_fee').textContent = d.fee || '0';
-    document.getElementById('p_total').textContent = Number(d.total || 0).toFixed(2);
-    document.getElementById('p_authBy').textContent = d.authBy || '';
-
-    let html = '';
-    if (d.useSend) html += `<div class="rcpt-line"><span class="lbl">Sending Amount:</span><span class="val">${d.sendAmt} (${d.sendCrypto || '-'} / ${d.sendCurrency || '-'} | Net: ${d.sendNetwork || '-'})</span></div>`;
-    if (d.useRec) html += `<div class="rcpt-line"><span class="lbl">Receive Amount:</span><span class="val">${d.recAmt} (${d.recCrypto || '-'} / ${d.recCurrency || '-'} | Net: ${d.recNetwork || '-'})</span></div>`;
-    if (d.useEx) html += `<div class="rcpt-line"><span class="lbl">Exchange Amount:</span><span class="val">${d.exAmt} (${d.exCrypto || '-'} / ${d.exCurrency || '-'} | Net: ${d.exNetwork || '-'})</span></div>`;
-    document.getElementById('p_amountsArea').innerHTML = html;
-  }
-
-  function saveAndPreview() {
-    const data = getFormData();
-    const idx = records.findIndex(r => r.receiptId === data.receiptId);
-    if (idx >= 0) records[idx] = data;
-    else records.unshift(data);
-    localStorage.setItem(KEYS.RECORDS, JSON.stringify(records));
-    updatePreview(data);
-    renderDashboard();
-    renderRecords();
-    alert('Receipt saved to records!');
-  }
-
-  function renderRecords() {
-    const q = (document.getElementById('searchReceipt').value || '').toLowerCase();
-    const tbody = document.getElementById('recordsBody');
-    const filtered = records.filter(r => r.receiptId.toLowerCase().includes(q));
-    if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#6b7280;">No receipts found.</td></tr>';
-      return;
-    }
-    tbody.innerHTML = filtered.map(r => `
-      <tr>
-        <td><b>${r.receiptId}</b></td>
-        <td>${r.date}</td>
-        <td><span class="badge badge-${r.type}">${r.type}</span></td>
-        <td>${r.senderName || '-'}</td>
-        <td>${r.receiverName || '-'}</td>
-        <td><b>${Number(r.total).toFixed(2)}</b></td>
-        <td>
-          <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="viewRecord('${r.receiptId}')">View/Print</button>
-          <button class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="deleteRecord('${r.receiptId}')">Delete</button>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  function viewRecord(id) {
-    const r = records.find(x => x.receiptId === id);
-    if (!r) return;
-    updatePreview(r);
-    showTab('generate', document.querySelectorAll('.nav-btn')[1]);
-    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-  }
-
-  function deleteRecord(id) {
-    if (!confirm('Delete receipt ' + id + '?')) return;
-    records = records.filter(r => r.receiptId !== id);
-    localStorage.setItem(KEYS.RECORDS, JSON.stringify(records));
-    renderRecords();
-    renderDashboard();
-  }
-
-  function renderDashboard() {
-    const mode = document.getElementById('dashFilter').value;
-    const today = new Date().toISOString().slice(0,10);
-    const month = today.slice(0,7);
-    const year = today.slice(0,4);
-
-    const list = records.filter(r => {
-      if (mode === 'daily') return r.date === today;
-      if (mode === 'monthly') return r.date && r.date.startsWith(month);
-      if (mode === 'yearly') return r.date && r.date.startsWith(year);
-      return true;
-    });
-
-    let buy = 0, sell = 0, transfer = 0;
-    list.forEach(r => {
-      const val = parseFloat(r.total) || 0;
-      if (r.type === 'Buy') buy += val;
-      else if (r.type === 'Sell') sell += val;
-      else transfer += val;
-    });
-    const pl = sell - buy;
-    const maxVal = Math.max(buy, sell, transfer, Math.abs(pl), 1);
-
-    document.getElementById('kpiBuy').textContent = buy.toFixed(2);
-    document.getElementById('kpiSell').textContent = sell.toFixed(2);
-    document.getElementById('kpiTransfer').textContent = transfer.toFixed(2);
-    const kpiPL = document.getElementById('kpiPL');
-    kpiPL.textContent = (pl >= 0 ? '+' : '') + pl.toFixed(2);
-    kpiPL.style.color = pl >= 0 ? 'var(--buy)' : 'var(--sell)';
-
-    document.getElementById('lblBuy').textContent = buy.toFixed(2);
-    document.getElementById('lblSell').textContent = sell.toFixed(2);
-    document.getElementById('lblTransfer').textContent = transfer.toFixed(2);
-    document.getElementById('lblPL').textContent = (pl >= 0 ? '+' : '') + pl.toFixed(2);
-
-    document.getElementById('barBuy').style.width = ((buy / maxVal) * 100).toFixed(1) + '%';
-    document.getElementById('barSell').style.width = ((sell / maxVal) * 100).toFixed(1) + '%';
-    document.getElementById('barTransfer').style.width = ((transfer / maxVal) * 100).toFixed(1) + '%';
-    document.getElementById('barPL').style.width = ((Math.abs(pl) / maxVal) * 100).toFixed(1) + '%';
-    document.getElementById('barPL').style.background = pl >= 0 ? 'var(--buy)' : 'var(--sell)';
-  }
-</script>
+  <script src="app.js"></script>
 </body>
 </html>
