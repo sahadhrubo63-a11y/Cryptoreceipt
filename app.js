@@ -11,6 +11,8 @@ let profile = JSON.parse(localStorage.getItem(KEYS.PROFILE)) || {
 };
 let records = JSON.parse(localStorage.getItem(KEYS.RECORDS)) || [];
 let tempAvatar = profile.avatar || "";
+let showPaidStamp = false;
+let showSignature = false;
 
 function handleLogin() {
   const u = document.getElementById("loginUser").value.trim();
@@ -112,7 +114,46 @@ function resetForm() {
   ["f_sendAmt", "f_recAmt", "f_exAmt", "f_convSendAmt", "f_fee"].forEach((id) => {
     document.getElementById(id).value = "0";
   });
+  showPaidStamp = false;
+  showSignature = false;
+  syncStampSigButtons();
   calcTotal();
+}
+
+function formatStampDate(dateStr) {
+  if (!dateStr) return "-";
+  const parts = String(dateStr).split("-");
+  if (parts.length !== 3) return String(dateStr).toUpperCase();
+  const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  const y = parts[0];
+  const mIdx = parseInt(parts[1], 10) - 1;
+  const d = parts[2];
+  return `${d} ${months[mIdx] || parts[1]} ${y}`;
+}
+
+function syncStampSigButtons() {
+  const paidBtn = document.getElementById("btn_togglePaid");
+  const sigBtn = document.getElementById("btn_toggleSig");
+  if (paidBtn) {
+    paidBtn.classList.toggle("btn-stamp-active", showPaidStamp);
+    paidBtn.textContent = showPaidStamp ? "Remove PAID Stamp" : "Add PAID Stamp";
+  }
+  if (sigBtn) {
+    sigBtn.classList.toggle("btn-sig-active", showSignature);
+    sigBtn.textContent = showSignature ? "Remove Signature" : "Add Signature";
+  }
+}
+
+function togglePaidStamp() {
+  showPaidStamp = !showPaidStamp;
+  syncStampSigButtons();
+  updatePreview();
+}
+
+function toggleSignature() {
+  showSignature = !showSignature;
+  syncStampSigButtons();
+  updatePreview();
 }
 
 function toggleIdLabel(who) {
@@ -131,20 +172,22 @@ function toggleAmountBoxes() {
 }
 
 function calcTotal() {
-  const useEx = document.getElementById("chk_exchange").checked;
-  const exAmt = useEx ? (parseFloat(document.getElementById("f_exAmt").value) || 0) : 0;
-  const fee = parseFloat(document.getElementById("f_fee").value) || 0;
-  const totalBDT = exAmt + fee;
+  const useConvSend = document.getElementById("chk_convertSend").checked;
+  const convSendAmt = useConvSend ? (parseFloat(document.getElementById("f_convSendAmt").value) || 0) : 0;
+  const convCurr = (document.getElementById("f_convSendCurrency").value || "").trim() || "BDT";
 
-  document.getElementById("f_total").value = `${totalBDT.toFixed(2)} BDT`;
+  document.getElementById("f_total").value = `${convSendAmt.toFixed(2)} ${convCurr}`;
   updatePreview();
 }
 
 function getFormData() {
   const useEx = document.getElementById("chk_exchange").checked;
   const exAmt = useEx ? (parseFloat(document.getElementById("f_exAmt").value) || 0) : 0;
+  const useConvSend = document.getElementById("chk_convertSend").checked;
+  const convSendAmtNum = useConvSend ? (parseFloat(document.getElementById("f_convSendAmt").value) || 0) : 0;
+  const convCurr = (document.getElementById("f_convSendCurrency").value || "").trim() || "BDT";
   const fee = parseFloat(document.getElementById("f_fee").value) || 0;
-  const total = exAmt + fee;
+  const total = convSendAmtNum;
 
   return {
     receiptId: document.getElementById("f_receiptId").value,
@@ -176,11 +219,14 @@ function getFormData() {
     exCrypto: document.getElementById("f_exCrypto").value,
     exCurrency: document.getElementById("f_exCurrency").value || "BDT",
     exNetwork: document.getElementById("f_exNetwork").value,
-    useConvSend: document.getElementById("chk_convertSend").checked,
+    useConvSend,
     convSendAmt: document.getElementById("f_convSendAmt").value,
-    convSendCurrency: document.getElementById("f_convSendCurrency").value,
+    convSendCurrency: convCurr,
+    totalCurrency: convCurr,
     fee: fee.toFixed(2),
     total,
+    showPaidStamp,
+    showSignature,
     payMethod: document.getElementById("f_payMethod").value,
     payUid: document.getElementById("f_payUid").value
   };
@@ -203,8 +249,23 @@ function updatePreview(d = getFormData()) {
   document.getElementById("p_payUid").textContent = d.payUid || "-";
   document.getElementById("p_txid").textContent = d.txid || "-";
   document.getElementById("p_fee").textContent = `${Number(d.fee || 0).toFixed(2)} BDT`;
-  document.getElementById("p_total").textContent = `${Number(d.total || 0).toFixed(2)} BDT`;
+  const totalCurr = d.totalCurrency || d.convSendCurrency || "BDT";
+  document.getElementById("p_total").textContent = `${Number(d.total || 0).toFixed(2)} ${totalCurr}`;
   document.getElementById("p_authBy").textContent = d.authBy || "";
+
+  const paidEl = document.getElementById("p_paidStamp");
+  const paidDateEl = document.getElementById("p_paidDate");
+  const paidByEl = document.getElementById("p_paidBy");
+  if (paidEl) {
+    paidEl.classList.toggle("hidden", !d.showPaidStamp);
+    if (paidDateEl) paidDateEl.textContent = formatStampDate(d.date);
+    if (paidByEl) paidByEl.textContent = `By: ${profile.officeName || "CryptoReceipt"}`;
+  }
+
+  const sigImg = document.getElementById("p_sigImg");
+  if (sigImg) {
+    sigImg.classList.toggle("hidden", !d.showSignature);
+  }
 
   let html = "";
   if (d.useSend) {
@@ -292,6 +353,9 @@ function renderRecords() {
 function viewRecord(id) {
   const r = records.find((x) => x.receiptId === id);
   if (!r) return;
+  showPaidStamp = !!r.showPaidStamp;
+  showSignature = !!r.showSignature;
+  syncStampSigButtons();
   updatePreview(r);
   showTab("generate", document.querySelectorAll(".nav-btn")[1]);
   window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
