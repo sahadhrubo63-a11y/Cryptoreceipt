@@ -445,7 +445,69 @@ textarea:focus {
 }
 
 .voucher-body {
+  position: relative;
   padding: 20px 24px;
+}
+
+.paid-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  border: 4px solid #0b24c6;
+  border-radius: 4px;
+  padding: 8px 20px 7px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+  z-index: 10;
+  min-width: 240px;
+  max-width: 85%;
+  opacity: 0.9;
+  box-shadow: 0 0 0 1px rgba(11, 36, 198, 0.15);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.paid-stamp-title {
+  color: #0b24c6;
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-family: "Arial Black", "Segoe UI", system-ui, sans-serif;
+}
+
+.paid-stamp-date {
+  color: #ef1919;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin: 6px 0 4px;
+  text-transform: uppercase;
+}
+
+.paid-stamp-by {
+  color: #0b24c6;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-stamp-active {
+  background: #0b24c6;
+  border-color: #0b24c6;
+  color: #ffffff;
+}
+
+.btn-sig-active {
+  background: #111827;
+  border-color: #111827;
+  color: #ffffff;
 }
 
 .voucher-grid-2 {
@@ -560,6 +622,24 @@ textarea:focus {
   min-width: 165px;
   font-size: 12px;
   font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.sig-img-wrap {
+  height: 50px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.sig-img {
+  max-height: 48px;
+  max-width: 160px;
+  object-fit: contain;
+  display: block;
 }
 
 .sig-auth-name {
@@ -570,7 +650,7 @@ textarea:focus {
 
 .sig-line {
   border-top: 1.5px solid #0f172a;
-  margin-top: 26px;
+  margin-top: 4px;
   padding-top: 5px;
 }
 
@@ -639,6 +719,14 @@ th {
   }
 
   .total-box {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .paid-stamp,
+  .paid-stamp-title,
+  .paid-stamp-date,
+  .paid-stamp-by {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
