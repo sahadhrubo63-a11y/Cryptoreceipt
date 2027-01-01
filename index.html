@@ -56,10 +56,10 @@
             </select>
           </div>
           <div class="grid-4">
-            <div class="kpi"><div class="label">Total Buy</div><div class="val buy" id="kpiBuy">0.00</div></div>
-            <div class="kpi"><div class="label">Total Sell</div><div class="val sell" id="kpiSell">0.00</div></div>
-            <div class="kpi"><div class="label">Total Transfer</div><div class="val transfer" id="kpiTransfer">0.00</div></div>
-            <div class="kpi"><div class="label">Net Profit / Loss</div><div class="val" id="kpiPL">0.00</div></div>
+            <div class="kpi"><div class="label">Total Buy</div><div class="val buy" id="kpiBuy">0.00 BDT</div></div>
+            <div class="kpi"><div class="label">Total Sell</div><div class="val sell" id="kpiSell">0.00 BDT</div></div>
+            <div class="kpi"><div class="label">Total Transfer</div><div class="val transfer" id="kpiTransfer">0.00 BDT</div></div>
+            <div class="kpi"><div class="label">Net Profit / Loss</div><div class="val" id="kpiPL">0.00 BDT</div></div>
           </div>
 
           <div class="charts-grid">
@@ -70,15 +70,15 @@
                 <div class="pie-legend">
                   <div class="legend-item">
                     <span class="legend-dot" style="background:var(--buy);"></span>
-                    <span>Buy: <b id="pieBuyLbl">0.00 (0%)</b></span>
+                    <span>Buy: <b id="pieBuyLbl">0.00 BDT (0%)</b></span>
                   </div>
                   <div class="legend-item">
                     <span class="legend-dot" style="background:var(--sell);"></span>
-                    <span>Sell: <b id="pieSellLbl">0.00 (0%)</b></span>
+                    <span>Sell: <b id="pieSellLbl">0.00 BDT (0%)</b></span>
                   </div>
                   <div class="legend-item">
                     <span class="legend-dot" style="background:var(--transfer);"></span>
-                    <span>Transfer: <b id="pieTransferLbl">0.00 (0%)</b></span>
+                    <span>Transfer: <b id="pieTransferLbl">0.00 BDT (0%)</b></span>
                   </div>
                 </div>
               </div>
@@ -116,7 +116,7 @@
                 <option value="Transfer">Transfer</option>
               </select>
             </div>
-            <div class="form-group"><label>19. Transaction ID (TXID)</label><input id="f_txid" placeholder="e.g. TXN982342" oninput="updatePreview()"></div>
+            <div class="form-group"><label>19. Transaction ID (TXID)</label><input id="f_txid" placeholder="e.g. DLVOLA4JBA" oninput="updatePreview()"></div>
             <div class="form-group"><label>22. Authorized By</label><input id="f_authBy" placeholder="Authorized name" oninput="updatePreview()"></div>
           </div>
 
@@ -125,7 +125,7 @@
             <div class="sub-box">
               <h4>Sender Details</h4>
               <div class="form-group"><label>6. Sender Name</label><input id="f_senderName" oninput="updatePreview()"></div>
-              <div class="form-group"><label>6. Sending Platform Name</label><input id="f_senderPlatform" placeholder="Binance / Bybit / Trust Wallet" oninput="updatePreview()"></div>
+              <div class="form-group"><label>6. Sending Platform Name</label><input id="f_senderPlatform" placeholder="Trust Wallet / Binance" oninput="updatePreview()"></div>
               <div class="radio-row">
                 <label><input type="radio" name="senderIdType" value="Wallet Address" checked onchange="toggleIdLabel('sender')"> Wallet Address</label>
                 <label><input type="radio" name="senderIdType" value="UID" onchange="toggleIdLabel('sender')"> UID</label>
@@ -151,39 +151,33 @@
             <h4>Amount Section Selection (12 / 13 / 14)</h4>
             <div class="radio-row">
               <label><input type="checkbox" id="chk_send" checked onchange="toggleAmountBoxes()"> 12. Sending Amount</label>
-              <label><input type="checkbox" id="chk_receive" onchange="toggleAmountBoxes()"> 13. Receive Amount</label>
-              <label><input type="checkbox" id="chk_exchange" onchange="toggleAmountBoxes()"> 14. Convert Amount</label>
-                <label><input type="checkbox" id="chk_exchange" onchange="toggleAmountBoxes()"> 14. Exchange Amount</label>
+              <label><input type="checkbox" id="chk_receive" checked onchange="toggleAmountBoxes()"> 13. Receive Amount</label>
+              <label><input type="checkbox" id="chk_convert" checked onchange="toggleAmountBoxes()"> 14. Convert Amount</label>
             </div>
+
             <div id="box_send" class="grid-4" style="margin-bottom:10px;">
               <div class="form-group"><label>Sending Amount (Crypto/Currency)</label><input type="number" step="any" id="f_sendAmt" value="0" oninput="calcTotal()"></div>
-              <div class="form-group"><label>Crypto Name</label><input id="f_sendCrypto" placeholder="USDT / BTC" oninput="updatePreview()"></div>
-              <div class="form-group"><label>Currency Name</label><input id="f_sendCurrency" placeholder="USD / BDT" oninput="updatePreview()"></div>
-              <div class="form-group"><label>Network Name</label><input id="f_sendNetwork" placeholder="TRC20 / BEP20" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Crypto Name</label><input id="f_sendCrypto" placeholder="LTC / USDT" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Currency Name</label><input id="f_sendCurrency" placeholder="N/A / USD" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Network Name</label><input id="f_sendNetwork" placeholder="LTC / TRC20" oninput="updatePreview()"></div>
             </div>
-            <div id="box_receive" class="grid-4 hidden" style="margin-bottom:10px;">
+
+            <div id="box_receive" class="grid-4" style="margin-bottom:10px;">
               <div class="form-group"><label>Receive Amount (USDT/USD)</label><input type="number" step="any" id="f_recAmt" value="0" oninput="calcTotal()"></div>
-              <div class="form-group"><label>Crypto Name</label><input id="f_recCrypto" placeholder="USDT" oninput="updatePreview()"></div>
-              <div class="form-group"><label>Currency Name</label><input id="f_recCurrency" placeholder="USD" oninput="updatePreview()"></div>
-              <div class="form-group"><label>Network Name</label><input id="f_recNetwork" placeholder="TRC20" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Crypto Name</label><input id="f_recCrypto" placeholder="LTC / USDT" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Currency Name</label><input id="f_recCurrency" placeholder="N/A / USD" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Network Name</label><input id="f_recNetwork" placeholder="LTC / TRC20" oninput="updatePreview()"></div>
             </div>
-            <div id="box_convert" class="grid-4 hidden">
-              <div class="form-group"><label>Convert Amount</label><input type="number" step="any" id="f_exAmt" value="0" oninput="calcTotal()"></div>
-              <div class="form-group"><label>Crypto Name</label><input id="f_exCrypto" placeholder="BTC / ETH" oninput="updatePreview()"></div>
-              <div class="form-group"><label>Currency Name</label><input id="f_exCurrency" placeholder="USD / BDT" oninput="updatePreview()"></div>
-              <div class="form-group"><label>Network Name</label><input id="f_exNetwork" placeholder="ERC20" oninput="updatePreview()"></div>
-            </div>
-          </div>
-           <div id="box_exchange" class="grid-4 hidden">
-              <div class="form-group"><label>Exchange Amount</label><input type="number" step="any" id="f_exAmt" value="0" oninput="calcTotal()"></div>
-              <div class="form-group"><label>Currency Name</label><input id="f_exCurrency" placeholder="USD / BDT" oninput="updatePreview()"></div>
-    
+
+            <div id="box_convert" class="grid-2">
+              <div class="form-group"><label>Convert Amount (BDT)</label><input type="number" step="any" id="f_convAmt" value="0" oninput="calcTotal()"></div>
+              <div class="form-group"><label>Currency Name</label><input id="f_convCurrency" value="BDT" placeholder="BDT" oninput="updatePreview()"></div>
             </div>
           </div>
 
           <div class="grid-4">
-            <div class="form-group"><label>15. Transaction Fee</label><input type="number" step="any" id="f_fee" value="0" oninput="calcTotal()"></div>
-            <div class="form-group"><label>16. Total Amount</label><input type="number" step="any" id="f_total" value="0" readonly></div>
+            <div class="form-group"><label>15. Transaction Fee (BDT)</label><input type="number" step="any" id="f_fee" value="0" oninput="calcTotal()"></div>
+            <div class="form-group"><label>16. Total Amount (BDT)</label><input type="text" id="f_total" value="0.00 BDT" readonly></div>
             <div class="form-group"><label>17. Payment Method</label><input id="f_payMethod" placeholder="bKash / Nagad / Bank / Binance Pay" oninput="updatePreview()"></div>
             <div class="form-group"><label>Payment UID</label><input id="f_payUid" placeholder="Payment UID / Acc No" oninput="updatePreview()"></div>
           </div>
@@ -215,12 +209,12 @@
           <div class="rcpt-line">
             <span class="lbl">Sender:</span><span class="val" id="p_sender"></span>
             <span class="lbl">Platform:</span><span class="val" id="p_senderPlat"></span>
-            <span class="lbl" id="p_senderIdLbl">Wallet/UID:</span><span class="val" id="p_senderId"></span>
+            <span class="lbl" id="p_senderIdLbl">Wallet Address:</span><span class="val val-addr" id="p_senderId"></span>
           </div>
           <div class="rcpt-line">
             <span class="lbl">Receiver:</span><span class="val" id="p_receiver"></span>
             <span class="lbl">Platform:</span><span class="val" id="p_receiverPlat"></span>
-            <span class="lbl" id="p_receiverIdLbl">Wallet/UID:</span><span class="val" id="p_receiverId"></span>
+            <span class="lbl" id="p_receiverIdLbl">Wallet Address:</span><span class="val val-addr" id="p_receiverId"></span>
           </div>
           <div id="p_amountsArea"></div>
           <div class="rcpt-line">
@@ -235,7 +229,7 @@
           <div class="rcpt-amount-box">
             <div class="amount-pill">
               <span>Total Amount</span>
-              <div class="box" id="p_total">0.00</div>
+              <div class="box" id="p_total">0.00 BDT</div>
             </div>
             <div class="sig-block">
               <div class="sig-line">Received By</div>
@@ -264,7 +258,7 @@
                   <th>Type</th>
                   <th>Sender</th>
                   <th>Receiver</th>
-                  <th>Total</th>
+                  <th>Total (BDT)</th>
                   <th>Actions</th>
                 </tr>
               </thead>
