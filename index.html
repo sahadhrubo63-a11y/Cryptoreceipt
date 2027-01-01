@@ -181,16 +181,24 @@
             </div>
 
             <div id="box_convertSend" class="grid-2">
-              <div class="form-group"><label>Convert &amp; Send Amount</label><input type="number" step="any" id="f_convSendAmt" value="0" oninput="updatePreview()"></div>
-              <div class="form-group"><label>Currency</label><input id="f_convSendCurrency" placeholder="BDT / USD" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Convert &amp; Send Amount</label><input type="number" step="any" id="f_convSendAmt" value="0" oninput="calcTotal()"></div>
+              <div class="form-group"><label>Currency</label><input id="f_convSendCurrency" placeholder="BDT / USD" oninput="calcTotal()"></div>
             </div>
           </div>
 
           <div class="grid-4">
             <div class="form-group"><label>15. Transaction Fee (BDT)</label><input type="number" step="any" id="f_fee" value="0" oninput="calcTotal()"></div>
-            <div class="form-group"><label>16. Total Amount (BDT)</label><input type="text" id="f_total" value="0.00 BDT" readonly></div>
+            <div class="form-group"><label>16. Total Amount Send</label><input type="text" id="f_total" value="0.00 BDT" readonly></div>
             <div class="form-group"><label>17. Payment Method</label><input id="f_payMethod" placeholder="bKash / Nagad / Bank / Binance Pay" oninput="updatePreview()"></div>
             <div class="form-group"><label>Payment UID</label><input id="f_payUid" placeholder="Payment UID / Acc No" oninput="updatePreview()"></div>
+          </div>
+
+          <div class="sub-box" style="margin-top:6px; margin-bottom:0;">
+            <h4>Receipt Seal &amp; Signature Options</h4>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" id="btn_togglePaid" onclick="togglePaidStamp()">Add PAID Stamp</button>
+              <button type="button" class="btn btn-outline" id="btn_toggleSig" onclick="toggleSignature()">Add Signature</button>
+            </div>
           </div>
         </div>
 
@@ -217,6 +225,11 @@
           </div>
 
           <div class="voucher-body">
+            <div class="paid-stamp hidden" id="p_paidStamp" aria-hidden="true">
+              <div class="paid-stamp-title">PAID</div>
+              <div class="paid-stamp-date" id="p_paidDate">-</div>
+              <div class="paid-stamp-by" id="p_paidBy">By: CryptoReceipt</div>
+            </div>
             <div class="voucher-grid-2">
               <!-- Sender Card -->
               <div class="voucher-panel">
@@ -255,15 +268,14 @@
 
             <div class="voucher-footer">
               <div class="total-box">
-                <div class="t-lbl">Total Amount (Exchange + Fee)</div>
+                <div class="t-lbl">Total Amount Send</div>
                 <div class="t-val" id="p_total">0.00 BDT</div>
               </div>
               <div class="sig-group">
                 <div class="sig-box">
-                  <div class="sig-auth-name">&nbsp;</div>
-                  <div class="sig-line">Received By</div>
-                </div>
-                <div class="sig-box">
+                  <div class="sig-img-wrap">
+                    <img id="p_sigImg" src="/assets/aistudio/WhatsApp_Image_2027-01-02_at_12.11.43_AM-removebg_4dec8d3d.png" alt="Authorized Signature" class="sig-img hidden">
+                  </div>
                   <div class="sig-auth-name" id="p_authBy"></div>
                   <div class="sig-line">Authorized Signature</div>
                 </div>
