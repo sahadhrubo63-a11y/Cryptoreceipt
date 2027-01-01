@@ -518,10 +518,10 @@ textarea:focus {
 }
 
 .voucher-panel {
-  border: 1px solid #cbd5e1;
+  border: none;
   border-radius: 10px;
   padding: 14px 16px;
-  background: #ffffff;
+  background: #f8fafc;
 }
 
 .voucher-panel-title {
@@ -532,7 +532,7 @@ textarea:focus {
   letter-spacing: 0.5px;
   margin-bottom: 10px;
   padding-bottom: 6px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #cbd5e1;
 }
 
 .kv-row {
@@ -568,7 +568,7 @@ textarea:focus {
 }
 
 .amt-card {
-  border: 1px solid #cbd5e1;
+  border: none;
   border-radius: 10px;
   padding: 12px 14px;
   background: #f8fafc;
@@ -700,11 +700,10 @@ th {
   html,
   body {
     width: 210mm !important;
-    height: 297mm !important;
+    height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
-    overflow: hidden !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -720,7 +719,6 @@ th {
     padding: 0 !important;
     width: 210mm !important;
     max-width: 210mm !important;
-    height: 297mm !important;
   }
 
   .card {
@@ -736,13 +734,11 @@ th {
     border-radius: 0 !important;
     width: 210mm !important;
     max-width: 210mm !important;
-    height: 297mm !important;
-    min-height: 297mm !important;
-    max-height: 297mm !important;
+    height: 295mm !important;
     margin: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    overflow: hidden !important;
+    overflow: visible !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
     page-break-after: avoid !important;
@@ -750,43 +746,46 @@ th {
   }
 
   .voucher-banner {
-    padding: 28px 34px !important;
+    padding: 20px 28px !important;
     flex-shrink: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
   .voucher-logo {
-    width: 68px !important;
-    height: 68px !important;
-    font-size: 22px !important;
-    border-radius: 12px !important;
+    width: 58px !important;
+    height: 58px !important;
+    font-size: 20px !important;
+    border-radius: 10px !important;
   }
 
   #p_brandLeft {
-    font-size: 24px !important;
+    font-size: 22px !important;
   }
 
   .voucher-office {
-    font-size: 14px !important;
+    font-size: 13px !important;
     max-width: 340px !important;
   }
 
   .voucher-office h2 {
-    font-size: 22px !important;
-    margin-bottom: 4px !important;
+    font-size: 20px !important;
+    margin-bottom: 3px !important;
   }
 
   .voucher-strip {
-    padding: 16px 34px !important;
-    font-size: 15px !important;
+    padding: 12px 28px !important;
+    font-size: 13.5px !important;
     flex-shrink: 0 !important;
-    border-bottom: 2px solid #cbd5e1 !important;
+    background: #f1f5f9 !important;
+    border-bottom: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .voucher-badge {
-    font-size: 14px !important;
-    padding: 5px 16px !important;
+    font-size: 12.5px !important;
+    padding: 4px 14px !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -795,61 +794,65 @@ th {
     flex: 1 1 auto !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 20px !important;
-    padding: 28px 34px 32px !important;
+    gap: 14px !important;
+    padding: 20px 28px 22px !important;
     box-sizing: border-box !important;
   }
 
   .voucher-grid-2 {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
-    gap: 20px !important;
+    gap: 14px !important;
     margin-bottom: 0 !important;
-    flex: 0.95 1 auto !important;
+    flex: 0 0 auto !important;
     align-items: stretch !important;
   }
 
   .voucher-amounts-grid {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
-    gap: 20px !important;
+    gap: 14px !important;
     margin-bottom: 0 !important;
-    flex: 1.85 1 auto !important;
+    flex: 1 1 auto !important;
     align-items: stretch !important;
   }
 
   .voucher-panel {
-    padding: 22px 24px !important;
+    padding: 15px 18px !important;
     margin-bottom: 0 !important;
-    border: 1.5px solid #cbd5e1 !important;
-    border-radius: 12px !important;
+    border: none !important;
+    border-radius: 10px !important;
+    background: #f8fafc !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .voucher-body > .voucher-panel {
-    flex: 0.8 1 auto !important;
+    flex: 0 0 auto !important;
   }
 
   .voucher-panel .voucher-grid-2 {
     flex: 0 0 auto !important;
-    gap: 28px !important;
+    gap: 24px !important;
   }
 
   .voucher-panel-title {
-    font-size: 14px !important;
-    margin-bottom: 14px !important;
-    padding-bottom: 8px !important;
-    border-bottom: 1.5px solid #e2e8f0 !important;
+    font-size: 12.5px !important;
+    margin-bottom: 8px !important;
+    padding-bottom: 5px !important;
+    border-bottom: 1px solid #cbd5e1 !important;
   }
 
   .amt-card {
-    padding: 22px 24px !important;
-    border: 1.5px solid #cbd5e1 !important;
-    border-radius: 12px !important;
+    padding: 15px 18px !important;
+    border: none !important;
+    border-radius: 10px !important;
+    background: #f8fafc !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
@@ -860,16 +863,16 @@ th {
   }
 
   .amt-card-title {
-    font-size: 14.5px !important;
-    margin-bottom: 12px !important;
-    padding-bottom: 7px !important;
-    border-bottom: 1.5px solid #e2e8f0 !important;
+    font-size: 13px !important;
+    margin-bottom: 8px !important;
+    padding-bottom: 5px !important;
+    border-bottom: 1px solid #cbd5e1 !important;
   }
 
   .kv-row {
-    grid-template-columns: 145px 1fr !important;
-    padding: 10px 0 !important;
-    font-size: 14px !important;
+    grid-template-columns: 128px 1fr !important;
+    padding: 7px 0 !important;
+    font-size: 12.5px !important;
     border-bottom: 1px dashed #cbd5e1 !important;
   }
 
@@ -878,10 +881,10 @@ th {
   }
 
   .voucher-footer {
-    margin-top: 6px !important;
-    padding-top: 24px !important;
-    gap: 24px !important;
-    border-top: 2.5px solid #0f172a !important;
+    margin-top: auto !important;
+    padding-top: 16px !important;
+    gap: 20px !important;
+    border-top: 2px solid #0f172a !important;
     flex-shrink: 0 !important;
     align-items: flex-end !important;
     break-inside: avoid !important;
@@ -889,66 +892,66 @@ th {
   }
 
   .total-box {
-    padding: 18px 32px !important;
-    min-width: 290px !important;
-    border-radius: 12px !important;
+    padding: 14px 26px !important;
+    min-width: 260px !important;
+    border-radius: 10px !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
   .total-box .t-lbl {
-    font-size: 13px !important;
-    letter-spacing: 0.5px !important;
+    font-size: 12px !important;
+    letter-spacing: 0.4px !important;
   }
 
   .total-box .t-val {
-    font-size: 30px !important;
-    margin-top: 4px !important;
+    font-size: 26px !important;
+    margin-top: 3px !important;
   }
 
   .sig-box {
-    min-width: 225px !important;
-    font-size: 14.5px !important;
+    min-width: 205px !important;
+    font-size: 13.5px !important;
   }
 
   .sig-img-wrap {
-    height: 78px !important;
-    margin-bottom: 4px !important;
+    height: 66px !important;
+    margin-bottom: 2px !important;
   }
 
   .sig-img {
-    max-height: 74px !important;
-    max-width: 230px !important;
+    max-height: 62px !important;
+    max-width: 210px !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
   .sig-auth-name {
-    font-size: 14.5px !important;
-    min-height: 20px !important;
+    font-size: 13.5px !important;
+    min-height: 18px !important;
   }
 
   .sig-line {
-    border-top: 2px solid #0f172a !important;
-    padding-top: 7px !important;
+    border-top: 1.5px solid #0f172a !important;
+    padding-top: 6px !important;
   }
 
   .paid-stamp {
-    min-width: 310px !important;
-    padding: 14px 28px 12px !important;
+    min-width: 290px !important;
+    padding: 12px 26px 10px !important;
     border-width: 5px !important;
   }
 
   .paid-stamp-title {
-    font-size: 60px !important;
+    font-size: 54px !important;
   }
 
   .paid-stamp-date {
-    font-size: 24px !important;
+    font-size: 22px !important;
   }
 
   .paid-stamp-by {
-    font-size: 19px !important;
+    font-size: 18px !important;
   }
 
   .paid-stamp,

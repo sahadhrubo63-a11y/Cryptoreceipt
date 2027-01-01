@@ -282,7 +282,7 @@ function updatePreview(d = getFormData()) {
   if (d.useSend) {
     html += `
       <div class="amt-card">
-        <div class="amt-card-title">12. Sending Amount</div>
+        <div class="amt-card-title">Sending Amount</div>
         <div class="kv-row"><span class="kv-key">Amount</span><span class="kv-val">${d.sendAmt || "0"}</span></div>
         <div class="kv-row"><span class="kv-key">Crypto Name</span><span class="kv-val">${d.sendCrypto || "-"}</span></div>
         <div class="kv-row"><span class="kv-key">Currency Name</span><span class="kv-val">${d.sendCurrency || "-"}</span></div>
@@ -293,7 +293,7 @@ function updatePreview(d = getFormData()) {
   if (d.useRec) {
     html += `
       <div class="amt-card">
-        <div class="amt-card-title">13. Receive Amount</div>
+        <div class="amt-card-title">Receive Amount</div>
         <div class="kv-row"><span class="kv-key">Amount</span><span class="kv-val">${d.recAmt || "0"}</span></div>
         <div class="kv-row"><span class="kv-key">Crypto Name</span><span class="kv-val">${d.recCrypto || "-"}</span></div>
         <div class="kv-row"><span class="kv-key">Currency Name</span><span class="kv-val">${d.recCurrency || "-"}</span></div>
@@ -304,7 +304,7 @@ function updatePreview(d = getFormData()) {
   if (d.useEx) {
     html += `
       <div class="amt-card">
-        <div class="amt-card-title">14. Exchange Amount</div>
+        <div class="amt-card-title">Exchange Amount</div>
         <div class="kv-row"><span class="kv-key">Exchange Amount</span><span class="kv-val">${d.exAmt || "0.00"}</span></div>
         <div class="kv-row"><span class="kv-key">Crypto Name</span><span class="kv-val">${d.exCrypto || "-"}</span></div>
         <div class="kv-row"><span class="kv-key">Currency Name</span><span class="kv-val">${d.exCurrency || "BDT"}</span></div>
