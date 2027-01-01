@@ -152,7 +152,8 @@
             <div class="radio-row">
               <label><input type="checkbox" id="chk_send" checked onchange="toggleAmountBoxes()"> 12. Sending Amount</label>
               <label><input type="checkbox" id="chk_receive" onchange="toggleAmountBoxes()"> 13. Receive Amount</label>
-              <label><input type="checkbox" id="chk_exchange" onchange="toggleAmountBoxes()"> 14. Exchange Amount</label>
+              <label><input type="checkbox" id="chk_exchange" onchange="toggleAmountBoxes()"> 14. Convert Amount</label>
+                <label><input type="checkbox" id="chk_exchange" onchange="toggleAmountBoxes()"> 14. Exchange Amount</label>
             </div>
             <div id="box_send" class="grid-4" style="margin-bottom:10px;">
               <div class="form-group"><label>Sending Amount (Crypto/Currency)</label><input type="number" step="any" id="f_sendAmt" value="0" oninput="calcTotal()"></div>
@@ -166,11 +167,17 @@
               <div class="form-group"><label>Currency Name</label><input id="f_recCurrency" placeholder="USD" oninput="updatePreview()"></div>
               <div class="form-group"><label>Network Name</label><input id="f_recNetwork" placeholder="TRC20" oninput="updatePreview()"></div>
             </div>
-            <div id="box_exchange" class="grid-4 hidden">
-              <div class="form-group"><label>Exchange Amount</label><input type="number" step="any" id="f_exAmt" value="0" oninput="calcTotal()"></div>
+            <div id="box_convert" class="grid-4 hidden">
+              <div class="form-group"><label>Convert Amount</label><input type="number" step="any" id="f_exAmt" value="0" oninput="calcTotal()"></div>
               <div class="form-group"><label>Crypto Name</label><input id="f_exCrypto" placeholder="BTC / ETH" oninput="updatePreview()"></div>
               <div class="form-group"><label>Currency Name</label><input id="f_exCurrency" placeholder="USD / BDT" oninput="updatePreview()"></div>
               <div class="form-group"><label>Network Name</label><input id="f_exNetwork" placeholder="ERC20" oninput="updatePreview()"></div>
+            </div>
+          </div>
+           <div id="box_exchange" class="grid-4 hidden">
+              <div class="form-group"><label>Exchange Amount</label><input type="number" step="any" id="f_exAmt" value="0" oninput="calcTotal()"></div>
+              <div class="form-group"><label>Currency Name</label><input id="f_exCurrency" placeholder="USD / BDT" oninput="updatePreview()"></div>
+    
             </div>
           </div>
 
