@@ -103,15 +103,15 @@ function resetForm() {
     "f_txid", "f_authBy", "f_senderName", "f_senderPlatform", "f_senderIdVal",
     "f_receiverName", "f_receiverPlatform", "f_receiverIdVal", "f_sendCrypto",
     "f_sendCurrency", "f_sendNetwork", "f_recCrypto", "f_recCurrency",
-    "f_recNetwork", "f_exCrypto", "f_exCurrency", "f_exNetwork",
-    "f_payMethod", "f_payUid"
+    "f_recNetwork", "f_payMethod", "f_payUid"
   ].forEach((id) => {
     document.getElementById(id).value = "";
   });
-  ["f_sendAmt", "f_recAmt", "f_exAmt", "f_fee", "f_total"].forEach((id) => {
+  document.getElementById("f_convCurrency").value = "BDT";
+  ["f_sendAmt", "f_recAmt", "f_convAmt", "f_fee"].forEach((id) => {
     document.getElementById(id).value = "0";
   });
-  updatePreview();
+  calcTotal();
 }
 
 function toggleIdLabel(who) {
@@ -124,21 +124,26 @@ function toggleIdLabel(who) {
 function toggleAmountBoxes() {
   document.getElementById("box_send").classList.toggle("hidden", !document.getElementById("chk_send").checked);
   document.getElementById("box_receive").classList.toggle("hidden", !document.getElementById("chk_receive").checked);
-  document.getElementById("box_exchange").classList.toggle("hidden", !document.getElementById("chk_exchange").checked);
+  document.getElementById("box_convert").classList.toggle("hidden", !document.getElementById("chk_convert").checked);
   calcTotal();
 }
 
 function calcTotal() {
-  let base = 0;
-  if (document.getElementById("chk_send").checked) base += parseFloat(document.getElementById("f_sendAmt").value) || 0;
-  if (document.getElementById("chk_receive").checked) base += parseFloat(document.getElementById("f_recAmt").value) || 0;
-  if (document.getElementById("chk_exchange").checked) base += parseFloat(document.getElementById("f_exAmt").value) || 0;
+  const useConv = document.getElementById("chk_convert").checked;
+  const convAmt = useConv ? (parseFloat(document.getElementById("f_convAmt").value) || 0) : 0;
   const fee = parseFloat(document.getElementById("f_fee").value) || 0;
-  document.getElementById("f_total").value = (base + fee).toFixed(2);
+  const totalBDT = convAmt + fee;
+
+  document.getElementById("f_total").value = `${totalBDT.toFixed(2)} BDT`;
   updatePreview();
 }
 
 function getFormData() {
+  const useConv = document.getElementById("chk_convert").checked;
+  const convAmt = useConv ? (parseFloat(document.getElementById("f_convAmt").value) || 0) : 0;
+  const fee = parseFloat(document.getElementById("f_fee").value) || 0;
+  const total = convAmt + fee;
+
   return {
     receiptId: document.getElementById("f_receiptId").value,
     date: document.getElementById("f_date").value,
@@ -164,13 +169,11 @@ function getFormData() {
     recCrypto: document.getElementById("f_recCrypto").value,
     recCurrency: document.getElementById("f_recCurrency").value,
     recNetwork: document.getElementById("f_recNetwork").value,
-    useEx: document.getElementById("chk_exchange").checked,
-    exAmt: document.getElementById("f_exAmt").value,
-    exCrypto: document.getElementById("f_exCrypto").value,
-    exCurrency: document.getElementById("f_exCurrency").value,
-    exNetwork: document.getElementById("f_exNetwork").value,
-    fee: document.getElementById("f_fee").value,
-    total: parseFloat(document.getElementById("f_total").value) || 0,
+    useConv,
+    convAmt: convAmt.toFixed(2),
+    convCurrency: document.getElementById("f_convCurrency").value || "BDT",
+    fee: fee.toFixed(2),
+    total,
     payMethod: document.getElementById("f_payMethod").value,
     payUid: document.getElementById("f_payUid").value
   };
@@ -192,8 +195,8 @@ function updatePreview(d = getFormData()) {
   document.getElementById("p_payMethod").textContent = d.payMethod || "-";
   document.getElementById("p_payUid").textContent = d.payUid || "-";
   document.getElementById("p_txid").textContent = d.txid || "-";
-  document.getElementById("p_fee").textContent = d.fee || "0";
-  document.getElementById("p_total").textContent = Number(d.total || 0).toFixed(2);
+  document.getElementById("p_fee").textContent = `${Number(d.fee || 0).toFixed(2)} BDT`;
+  document.getElementById("p_total").textContent = `${Number(d.total || 0).toFixed(2)} BDT`;
   document.getElementById("p_authBy").textContent = d.authBy || "";
 
   let html = "";
@@ -203,8 +206,8 @@ function updatePreview(d = getFormData()) {
   if (d.useRec) {
     html += `<div class="rcpt-line"><span class="lbl">Receive Amount:</span><span class="val">${d.recAmt} (${d.recCrypto || "-"} / ${d.recCurrency || "-"} | Net: ${d.recNetwork || "-"})</span></div>`;
   }
-  if (d.useEx) {
-    html += `<div class="rcpt-line"><span class="lbl">Exchange Amount:</span><span class="val">${d.exAmt} (${d.exCrypto || "-"} / ${d.exCurrency || "-"} | Net: ${d.exNetwork || "-"})</span></div>`;
+  if (d.useConv) {
+    html += `<div class="rcpt-line"><span class="lbl">Convert Amount:</span><span class="val">${d.convAmt} &nbsp; | &nbsp; Currency Name: ${d.convCurrency || "BDT"}</span></div>`;
   }
   document.getElementById("p_amountsArea").innerHTML = html;
 }
@@ -236,7 +239,7 @@ function renderRecords() {
       <td><span class="badge badge-${r.type}">${r.type}</span></td>
       <td>${r.senderName || "-"}</td>
       <td>${r.receiverName || "-"}</td>
-      <td><b>${Number(r.total).toFixed(2)}</b></td>
+      <td><b>${Number(r.total).toFixed(2)} BDT</b></td>
       <td>
         <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="viewRecord('${r.receiptId}')">View/Print</button>
         <button class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="deleteRecord('${r.receiptId}')">Delete</button>
@@ -283,11 +286,11 @@ function renderDashboard() {
   });
   const pl = sell - buy;
 
-  document.getElementById("kpiBuy").textContent = buy.toFixed(2);
-  document.getElementById("kpiSell").textContent = sell.toFixed(2);
-  document.getElementById("kpiTransfer").textContent = transfer.toFixed(2);
+  document.getElementById("kpiBuy").textContent = `${buy.toFixed(2)} BDT`;
+  document.getElementById("kpiSell").textContent = `${sell.toFixed(2)} BDT`;
+  document.getElementById("kpiTransfer").textContent = `${transfer.toFixed(2)} BDT`;
   const kpiPL = document.getElementById("kpiPL");
-  kpiPL.textContent = (pl >= 0 ? "+" : "") + pl.toFixed(2);
+  kpiPL.textContent = `${pl >= 0 ? "+" : ""}${pl.toFixed(2)} BDT`;
   kpiPL.style.color = pl >= 0 ? "var(--buy)" : "var(--sell)";
 
   // Pie Chart
@@ -295,9 +298,9 @@ function renderDashboard() {
   const pieEl = document.getElementById("pieChart");
   if (totalVol <= 0) {
     pieEl.style.background = "#e5e7eb";
-    document.getElementById("pieBuyLbl").textContent = "0.00 (0%)";
-    document.getElementById("pieSellLbl").textContent = "0.00 (0%)";
-    document.getElementById("pieTransferLbl").textContent = "0.00 (0%)";
+    document.getElementById("pieBuyLbl").textContent = "0.00 BDT (0%)";
+    document.getElementById("pieSellLbl").textContent = "0.00 BDT (0%)";
+    document.getElementById("pieTransferLbl").textContent = "0.00 BDT (0%)";
   } else {
     const pBuy = (buy / totalVol) * 100;
     const pSell = (sell / totalVol) * 100;
@@ -305,9 +308,9 @@ function renderDashboard() {
     const s1 = pBuy;
     const s2 = pBuy + pSell;
     pieEl.style.background = `conic-gradient(var(--buy) 0% ${s1}%, var(--sell) ${s1}% ${s2}%, var(--transfer) ${s2}% 100%)`;
-    document.getElementById("pieBuyLbl").textContent = `${buy.toFixed(2)} (${pBuy.toFixed(1)}%)`;
-    document.getElementById("pieSellLbl").textContent = `${sell.toFixed(2)} (${pSell.toFixed(1)}%)`;
-    document.getElementById("pieTransferLbl").textContent = `${transfer.toFixed(2)} (${pTrans.toFixed(1)}%)`;
+    document.getElementById("pieBuyLbl").textContent = `${buy.toFixed(2)} BDT (${pBuy.toFixed(1)}%)`;
+    document.getElementById("pieSellLbl").textContent = `${sell.toFixed(2)} BDT (${pSell.toFixed(1)}%)`;
+    document.getElementById("pieTransferLbl").textContent = `${transfer.toFixed(2)} BDT (${pTrans.toFixed(1)}%)`;
   }
 
   // Line Graph
@@ -345,7 +348,7 @@ function renderDashboard() {
 
   const circles = points.map((p, i) => `
     <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(p.val).toFixed(1)}" r="4" fill="${lineColor}" stroke="#ffffff" stroke-width="1.5">
-      <title>${p.label}: ${p.val >= 0 ? "+" : ""}${p.val.toFixed(2)}</title>
+      <title>${p.label}: ${p.val >= 0 ? "+" : ""}${p.val.toFixed(2)} BDT</title>
     </circle>
   `).join("");
 
