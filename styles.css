@@ -691,6 +691,49 @@ th {
 .badge-Sell { background: var(--sell); }
 .badge-Transfer { background: var(--transfer); }
 
+.pl-hint {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.pl-sell-input {
+  width: 120px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pl-pos {
+  color: var(--buy);
+  font-weight: 700;
+}
+
+.pl-neg {
+  color: var(--sell);
+  font-weight: 700;
+}
+
+.pl-pct-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #f3f4f6;
+  color: var(--muted);
+}
+
+.pl-pct-badge.pos {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.pl-pct-badge.neg {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 @page {
   size: A4 portrait;
   margin: 0;

@@ -7,7 +7,7 @@
   <meta name="description" content="Money Receipt &amp; Ledger System for managing crypto transactions, printable receipts, and profit/loss analytics.">
   <meta property="og:title" content="CryptoReceipt">
   <meta property="og:description" content="Money Receipt &amp; Ledger System for managing crypto transactions, printable receipts, and profit/loss analytics.">
-  <link rel="stylesheet" href="styles.css?v=20270101b">
+  <link rel="stylesheet" href="styles.css?v=20270101d">
 </head>
 <body>
 
@@ -59,9 +59,9 @@
             </select>
           </div>
           <div class="grid-4">
-            <div class="kpi"><div class="label">Total Buy</div><div class="val buy" id="kpiBuy">0.00 BDT</div></div>
-            <div class="kpi"><div class="label">Total Sell</div><div class="val sell" id="kpiSell">0.00 BDT</div></div>
-            <div class="kpi"><div class="label">Total Transfer</div><div class="val transfer" id="kpiTransfer">0.00 BDT</div></div>
+            <div class="kpi"><div class="label">Total Buy USDT</div><div class="val buy" id="kpiBuy">0.00 USDT</div></div>
+            <div class="kpi"><div class="label">Total Sell USDT</div><div class="val sell" id="kpiSell">0.00 USDT</div></div>
+            <div class="kpi"><div class="label">Total Transfer USDT</div><div class="val transfer" id="kpiTransfer">0.00 USDT</div></div>
             <div class="kpi"><div class="label">Net Profit / Loss</div><div class="val" id="kpiPL">0.00 BDT</div></div>
           </div>
 
@@ -73,15 +73,15 @@
                 <div class="pie-legend">
                   <div class="legend-item">
                     <span class="legend-dot" style="background:var(--buy);"></span>
-                    <span>Buy: <b id="pieBuyLbl">0.00 BDT (0%)</b></span>
+                    <span>Buy: <b id="pieBuyLbl">0.00 USDT (0%)</b></span>
                   </div>
                   <div class="legend-item">
                     <span class="legend-dot" style="background:var(--sell);"></span>
-                    <span>Sell: <b id="pieSellLbl">0.00 BDT (0%)</b></span>
+                    <span>Sell: <b id="pieSellLbl">0.00 USDT (0%)</b></span>
                   </div>
                   <div class="legend-item">
                     <span class="legend-dot" style="background:var(--transfer);"></span>
-                    <span>Transfer: <b id="pieTransferLbl">0.00 BDT (0%)</b></span>
+                    <span>Transfer: <b id="pieTransferLbl">0.00 USDT (0%)</b></span>
                   </div>
                 </div>
               </div>
@@ -91,6 +91,31 @@
               <h4>Profit / Loss Line Graph</h4>
               <div class="line-chart-wrap" id="lineChartWrap"></div>
             </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Net Profit / Loss (Buying Price vs Selling Price)</span>
+            <span class="pl-hint">Enter selling price to auto-calculate profit/loss, % &amp; update graph</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Receipt ID</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Exchange (USDT)</th>
+                  <th>Buying Price</th>
+                  <th>Selling Price</th>
+                  <th id="plFeeHeader" class="hidden">Transaction Fee</th>
+                  <th>Profit / Loss</th>
+                  <th>Percentage (%)</th>
+                </tr>
+              </thead>
+              <tbody id="plTableBody"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -151,12 +176,12 @@
 
           <!-- Amount Selection -->
           <div class="sub-box">
-            <h4>Amount Section Selection (12 / 13 / 14)</h4>
+            <h4>Amount Section Selection</h4>
             <div class="radio-row">
               <label><input type="checkbox" id="chk_send" checked onchange="toggleAmountBoxes()"> Sending Amount</label>
               <label><input type="checkbox" id="chk_receive" checked onchange="toggleAmountBoxes()"> Receive Amount</label>
               <label><input type="checkbox" id="chk_exchange" checked onchange="toggleAmountBoxes()"> Exchange Amount</label>
-              <label><input type="checkbox" id="chk_convertSend" checked onchange="toggleAmountBoxes()"> Convert &amp; Send Amount</label>
+              <label><input type="checkbox" id="chk_convertSend" checked onchange="toggleAmountBoxes()"> Buying Price &amp; Total Amount</label>
             </div>
 
             <div id="box_send" class="grid-4" style="margin-bottom:10px;">
@@ -180,9 +205,10 @@
               <div class="form-group"><label>Network Name</label><input id="f_exNetwork" placeholder="TRC20 / BEP20" oninput="updatePreview()"></div>
             </div>
 
-            <div id="box_convertSend" class="grid-2">
-              <div class="form-group"><label>Convert &amp; Send Amount</label><input type="number" step="any" id="f_convSendAmt" value="0" oninput="calcTotal()"></div>
-              <div class="form-group"><label>Currency</label><input id="f_convSendCurrency" placeholder="BDT / USD" oninput="calcTotal()"></div>
+            <div id="box_convertSend" class="grid-3">
+              <div class="form-group"><label>Buying Price</label><input type="number" step="any" id="f_buyPrice" value="0" placeholder="e.g. 122.50" oninput="calcTotal()"></div>
+              <div class="form-group"><label>Total Amount</label><input type="number" step="any" id="f_convSendAmt" value="0" readonly></div>
+              <div class="form-group"><label>Currency</label><input id="f_convSendCurrency" value="BDT" placeholder="BDT / USD" oninput="calcTotal()"></div>
             </div>
           </div>
 
@@ -337,7 +363,7 @@
     </main>
   </div>
 
-  <script src="signature.js?v=20270101b"></script>
-  <script src="app.js?v=20270101b"></script>
+  <script src="signature.js?v=20270101d"></script>
+  <script src="app.js?v=20270101d"></script>
 </body>
 </html>

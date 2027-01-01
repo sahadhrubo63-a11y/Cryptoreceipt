@@ -119,7 +119,8 @@ function resetForm() {
     document.getElementById(id).value = "";
   });
   document.getElementById("f_exCurrency").value = "BDT";
-  ["f_sendAmt", "f_recAmt", "f_exAmt", "f_convSendAmt", "f_fee"].forEach((id) => {
+  document.getElementById("f_convSendCurrency").value = "BDT";
+  ["f_sendAmt", "f_recAmt", "f_exAmt", "f_buyPrice", "f_convSendAmt", "f_fee"].forEach((id) => {
     document.getElementById(id).value = "0";
   });
   showPaidStamp = false;
@@ -179,26 +180,42 @@ function toggleAmountBoxes() {
   calcTotal();
 }
 
+function escHtml(v) {
+  return String(v ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[ch]));
+}
+
 function calcTotal() {
+  const useEx = document.getElementById("chk_exchange").checked;
+  const exAmt = useEx ? (parseFloat(document.getElementById("f_exAmt").value) || 0) : 0;
   const useConvSend = document.getElementById("chk_convertSend").checked;
-  const convSendAmt = useConvSend ? (parseFloat(document.getElementById("f_convSendAmt").value) || 0) : 0;
+  const buyPrice = parseFloat(document.getElementById("f_buyPrice").value) || 0;
+  const totalAmount = useConvSend ? (exAmt * buyPrice) : 0;
   const convCurr = (document.getElementById("f_convSendCurrency").value || "").trim() || "BDT";
 
-  document.getElementById("f_total").value = `${convSendAmt.toFixed(2)} ${convCurr}`;
+  document.getElementById("f_convSendAmt").value = totalAmount.toFixed(2);
+  document.getElementById("f_total").value = `${totalAmount.toFixed(2)} ${convCurr}`;
   updatePreview();
 }
 
 function getFormData() {
+  const receiptId = document.getElementById("f_receiptId").value;
+  const existing = records.find((r) => r.receiptId === receiptId);
   const useEx = document.getElementById("chk_exchange").checked;
   const exAmt = useEx ? (parseFloat(document.getElementById("f_exAmt").value) || 0) : 0;
   const useConvSend = document.getElementById("chk_convertSend").checked;
-  const convSendAmtNum = useConvSend ? (parseFloat(document.getElementById("f_convSendAmt").value) || 0) : 0;
+  const buyPriceNum = parseFloat(document.getElementById("f_buyPrice").value) || 0;
+  const totalAmount = useConvSend ? (exAmt * buyPriceNum) : 0;
   const convCurr = (document.getElementById("f_convSendCurrency").value || "").trim() || "BDT";
   const fee = parseFloat(document.getElementById("f_fee").value) || 0;
-  const total = convSendAmtNum;
 
   return {
-    receiptId: document.getElementById("f_receiptId").value,
+    receiptId,
     date: document.getElementById("f_date").value,
     time: document.getElementById("f_time").value,
     type: document.getElementById("f_type").value,
@@ -228,11 +245,13 @@ function getFormData() {
     exCurrency: document.getElementById("f_exCurrency").value || "BDT",
     exNetwork: document.getElementById("f_exNetwork").value,
     useConvSend,
-    convSendAmt: document.getElementById("f_convSendAmt").value,
+    buyPrice: buyPriceNum.toFixed(2),
+    sellPrice: existing && existing.sellPrice !== undefined ? existing.sellPrice : "",
+    convSendAmt: totalAmount.toFixed(2),
     convSendCurrency: convCurr,
     totalCurrency: convCurr,
     fee: fee.toFixed(2),
-    total,
+    total: totalAmount,
     showPaidStamp,
     showSignature,
     payMethod: document.getElementById("f_payMethod").value,
@@ -313,12 +332,13 @@ function updatePreview(d = getFormData()) {
     `;
   }
   if (d.useConvSend) {
-    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    const curr = d.totalCurrency || d.convSendCurrency || "BDT";
     html += `
       <div class="amt-card">
-        <div class="amt-card-title">Convert &amp; Send Amount</div>
-        <div class="kv-row"><span class="kv-key">Amount</span><span class="kv-val">${esc(d.convSendAmt || "0")}</span></div>
-        <div class="kv-row"><span class="kv-key">Currency</span><span class="kv-val">${esc(d.convSendCurrency || "-")}</span></div>
+        <div class="amt-card-title">Total Amount</div>
+        <div class="kv-row"><span class="kv-key">Buying Price</span><span class="kv-val">${escHtml(Number(d.buyPrice || 0).toFixed(2))} ${escHtml(curr)}</span></div>
+        <div class="kv-row"><span class="kv-key">Total Amount</span><span class="kv-val">${escHtml(Number(d.convSendAmt || d.total || 0).toFixed(2))}</span></div>
+        <div class="kv-row"><span class="kv-key">Currency</span><span class="kv-val">${escHtml(curr)}</span></div>
       </div>
     `;
   }
@@ -352,7 +372,7 @@ function renderRecords() {
       <td><span class="badge badge-${r.type}">${r.type}</span></td>
       <td>${r.senderName || "-"}</td>
       <td>${r.receiverName || "-"}</td>
-      <td><b>${Number(r.total).toFixed(2)} BDT</b></td>
+      <td><b>${Number(r.total || 0).toFixed(2)} ${escHtml(r.totalCurrency || r.convSendCurrency || "BDT")}</b></td>
       <td>
         <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="viewRecord('${r.receiptId}')">View/Print</button>
         <button class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="deleteRecord('${r.receiptId}')">Delete</button>
@@ -380,73 +400,96 @@ function deleteRecord(id) {
   renderDashboard();
 }
 
-function renderDashboard() {
+function getFilteredDashboardRecords() {
   const mode = document.getElementById("dashFilter").value;
   const today = new Date().toISOString().slice(0, 10);
   const month = today.slice(0, 7);
   const year = today.slice(0, 4);
 
-  const list = records.filter((r) => {
+  return records.filter((r) => {
     if (mode === "daily") return r.date === today;
     if (mode === "monthly") return r.date && r.date.startsWith(month);
     if (mode === "yearly") return r.date && r.date.startsWith(year);
     return true;
   });
+}
 
-  let buy = 0, sell = 0, transfer = 0;
-  list.forEach((r) => {
-    const val = parseFloat(r.total) || 0;
-    if (r.type === "Buy") buy += val;
-    else if (r.type === "Sell") sell += val;
-    else transfer += val;
-  });
-  const pl = sell - buy;
+function calcReceiptPL(r) {
+  const buyPrice = parseFloat(r.buyPrice) || 0;
+  const qty = parseFloat(r.exAmt) || 0;
+  const fee = parseFloat(r.fee) || 0;
+  const hasSell = r.sellPrice !== undefined && r.sellPrice !== null && String(r.sellPrice).trim() !== "" && !isNaN(parseFloat(r.sellPrice));
+  if (!hasSell) {
+    return { hasSell: false, buyPrice, sellPrice: null, qty, fee, profit: 0, pct: 0 };
+  }
+  const sellPrice = parseFloat(r.sellPrice);
+  const unitDiff = sellPrice - buyPrice;
+  const grossProfit = qty > 0 ? unitDiff * qty : unitDiff;
+  const profit = grossProfit - fee;
+  const costBasis = (qty > 0 ? buyPrice * qty : buyPrice) + fee;
+  const pct = costBasis > 0 ? (profit / costBasis) * 100 : 0;
+  return { hasSell: true, buyPrice, sellPrice, qty, fee, profit, pct };
+}
 
-  document.getElementById("kpiBuy").textContent = `${buy.toFixed(2)} BDT`;
-  document.getElementById("kpiSell").textContent = `${sell.toFixed(2)} BDT`;
-  document.getElementById("kpiTransfer").textContent = `${transfer.toFixed(2)} BDT`;
-  const kpiPL = document.getElementById("kpiPL");
-  kpiPL.textContent = `${pl >= 0 ? "+" : ""}${pl.toFixed(2)} BDT`;
-  kpiPL.style.color = pl >= 0 ? "var(--buy)" : "var(--sell)";
+function onSellPriceInput(receiptId, inputEl) {
+  const r = records.find((x) => x.receiptId === receiptId);
+  if (!r) return;
+  r.sellPrice = inputEl.value.trim();
+  localStorage.setItem(KEYS.RECORDS, JSON.stringify(records));
 
-  // Pie Chart
-  const totalVol = buy + sell + transfer;
-  const pieEl = document.getElementById("pieChart");
-  if (totalVol <= 0) {
-    pieEl.style.background = "#e5e7eb";
-    document.getElementById("pieBuyLbl").textContent = "0.00 BDT (0%)";
-    document.getElementById("pieSellLbl").textContent = "0.00 BDT (0%)";
-    document.getElementById("pieTransferLbl").textContent = "0.00 BDT (0%)";
-  } else {
-    const pBuy = (buy / totalVol) * 100;
-    const pSell = (sell / totalVol) * 100;
-    const pTrans = (transfer / totalVol) * 100;
-    const s1 = pBuy;
-    const s2 = pBuy + pSell;
-    pieEl.style.background = `conic-gradient(var(--buy) 0% ${s1}%, var(--sell) ${s1}% ${s2}%, var(--transfer) ${s2}% 100%)`;
-    document.getElementById("pieBuyLbl").textContent = `${buy.toFixed(2)} BDT (${pBuy.toFixed(1)}%)`;
-    document.getElementById("pieSellLbl").textContent = `${sell.toFixed(2)} BDT (${pSell.toFixed(1)}%)`;
-    document.getElementById("pieTransferLbl").textContent = `${transfer.toFixed(2)} BDT (${pTrans.toFixed(1)}%)`;
+  const res = calcReceiptPL(r);
+  const curr = r.totalCurrency || r.convSendCurrency || "BDT";
+  const valCell = document.getElementById("pl_val_" + receiptId);
+  const pctCell = document.getElementById("pl_pct_" + receiptId);
+
+  if (valCell) {
+    if (!res.hasSell) {
+      valCell.textContent = "-";
+      valCell.className = "";
+    } else {
+      valCell.textContent = `${res.profit >= 0 ? "+" : ""}${res.profit.toFixed(2)} ${curr}`;
+      valCell.className = res.profit >= 0 ? "pl-pos" : "pl-neg";
+    }
+  }
+  if (pctCell) {
+    if (!res.hasSell) {
+      pctCell.innerHTML = '<span class="pl-pct-badge">0.00%</span>';
+    } else {
+      const cls = res.pct >= 0 ? "pos" : "neg";
+      pctCell.innerHTML = `<span class="pl-pct-badge ${cls}">${res.pct >= 0 ? "+" : ""}${res.pct.toFixed(2)}%</span>`;
+    }
   }
 
-  // Line Graph
-  const wrap = document.getElementById("lineChartWrap");
+  updateProfitLossMetrics(getFilteredDashboardRecords());
+}
+
+function updateProfitLossMetrics(list) {
+  let totalPL = 0;
   const sorted = [...list].sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
   const points = [{ label: "Start", val: 0 }];
   let running = 0;
+
   sorted.forEach((r) => {
-    const amt = parseFloat(r.total) || 0;
-    if (r.type === "Sell") running += amt;
-    else if (r.type === "Buy") running -= amt;
-    points.push({ label: (r.date || "").slice(5), val: running });
+    const res = calcReceiptPL(r);
+    if (res.hasSell) {
+      running += res.profit;
+      totalPL += res.profit;
+      points.push({ label: (r.date || "").slice(5) || r.receiptId, val: running });
+    }
   });
 
+  const kpiPL = document.getElementById("kpiPL");
+  kpiPL.textContent = `${totalPL >= 0 ? "+" : ""}${totalPL.toFixed(2)} BDT`;
+  kpiPL.style.color = totalPL >= 0 ? "var(--buy)" : "var(--sell)";
+
+  // Line Graph
+  const wrap = document.getElementById("lineChartWrap");
   if (points.length === 1) {
-    wrap.innerHTML = '<div style="color:#6b7280;font-size:13px;">No transaction data for this period.</div>';
+    wrap.innerHTML = '<div style="color:#6b7280;font-size:13px;text-align:center;">Enter Selling Price below to plot Profit / Loss graph.</div>';
     return;
   }
 
-  const W = 420, H = 190, padL = 44, padR = 16, padT = 18, padB = 28;
+  const W = 420, H = 190, padL = 48, padR = 16, padT = 18, padB = 28;
   const vals = points.map((p) => p.val);
   let minV = Math.min(...vals, 0);
   let maxV = Math.max(...vals, 0);
@@ -459,18 +502,18 @@ function renderDashboard() {
   const yOf = (v) => padT + ((maxV - v) / (maxV - minV)) * (H - padT - padB);
 
   const zeroY = yOf(0);
-  const lineColor = pl >= 0 ? "var(--buy)" : "var(--sell)";
+  const lineColor = totalPL >= 0 ? "var(--buy)" : "var(--sell)";
   const polyPoints = points.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.val).toFixed(1)}`).join(" ");
 
   const circles = points.map((p, i) => `
     <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(p.val).toFixed(1)}" r="4" fill="${lineColor}" stroke="#ffffff" stroke-width="1.5">
-      <title>${p.label}: ${p.val >= 0 ? "+" : ""}${p.val.toFixed(2)} BDT</title>
+      <title>${escHtml(p.label)}: ${p.val >= 0 ? "+" : ""}${p.val.toFixed(2)} BDT</title>
     </circle>
   `).join("");
 
   const labels = points.map((p, i) => {
     if (points.length > 8 && i !== 0 && i !== points.length - 1 && i % Math.ceil(points.length / 5) !== 0) return "";
-    return `<text x="${xOf(i).toFixed(1)}" y="${H - 8}" font-size="10" fill="#6b7280" text-anchor="middle">${p.label}</text>`;
+    return `<text x="${xOf(i).toFixed(1)}" y="${H - 8}" font-size="10" fill="#6b7280" text-anchor="middle">${escHtml(p.label)}</text>`;
   }).join("");
 
   wrap.innerHTML = `
@@ -484,4 +527,88 @@ function renderDashboard() {
       ${labels}
     </svg>
   `;
+}
+
+function renderPLTable(list) {
+  const tbody = document.getElementById("plTableBody");
+  const feeHeader = document.getElementById("plFeeHeader");
+  if (!tbody) return;
+
+  const hasAnyFee = list.some((r) => (parseFloat(r.fee) || 0) > 0);
+  if (feeHeader) {
+    feeHeader.classList.toggle("hidden", !hasAnyFee);
+  }
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="${hasAnyFee ? 9 : 8}" style="text-align:center;color:#6b7280;">No receipts found for this period.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map((r) => {
+    const res = calcReceiptPL(r);
+    const curr = escHtml(r.totalCurrency || r.convSendCurrency || "BDT");
+    const safeId = escHtml(r.receiptId);
+    const sellVal = res.hasSell ? escHtml(r.sellPrice) : "";
+    const plText = res.hasSell ? `${res.profit >= 0 ? "+" : ""}${res.profit.toFixed(2)} ${curr}` : "-";
+    const plCls = res.hasSell ? (res.profit >= 0 ? "pl-pos" : "pl-neg") : "";
+    const pctHtml = res.hasSell
+      ? `<span class="pl-pct-badge ${res.pct >= 0 ? "pos" : "neg"}">${res.pct >= 0 ? "+" : ""}${res.pct.toFixed(2)}%</span>`
+      : '<span class="pl-pct-badge">0.00%</span>';
+    const feeCell = hasAnyFee
+      ? `<td>${res.fee > 0 ? `${res.fee.toFixed(2)} BDT` : ""}</td>`
+      : "";
+
+    return `
+      <tr>
+        <td><b>${safeId}</b></td>
+        <td>${escHtml(r.date || "-")}</td>
+        <td><span class="badge badge-${escHtml(r.type)}">${escHtml(r.type)}</span></td>
+        <td>${res.qty.toFixed(2)} USDT</td>
+        <td><b>${res.buyPrice.toFixed(2)} ${curr}</b></td>
+        <td><input type="number" step="any" class="pl-sell-input" value="${sellVal}" placeholder="Sell price" oninput="onSellPriceInput('${safeId}', this)"></td>
+        ${feeCell}
+        <td id="pl_val_${safeId}" class="${plCls}">${plText}</td>
+        <td id="pl_pct_${safeId}">${pctHtml}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderDashboard() {
+  const list = getFilteredDashboardRecords();
+
+  let buyUsdt = 0, sellUsdt = 0, transferUsdt = 0;
+  list.forEach((r) => {
+    const usdt = parseFloat(r.exAmt) || 0;
+    if (r.type === "Buy") buyUsdt += usdt;
+    else if (r.type === "Sell") sellUsdt += usdt;
+    else transferUsdt += usdt;
+  });
+
+  document.getElementById("kpiBuy").textContent = `${buyUsdt.toFixed(2)} USDT`;
+  document.getElementById("kpiSell").textContent = `${sellUsdt.toFixed(2)} USDT`;
+  document.getElementById("kpiTransfer").textContent = `${transferUsdt.toFixed(2)} USDT`;
+
+  // Pie Chart
+  const totalVol = buyUsdt + sellUsdt + transferUsdt;
+  const pieEl = document.getElementById("pieChart");
+  if (totalVol <= 0) {
+    pieEl.style.background = "#e5e7eb";
+    document.getElementById("pieBuyLbl").textContent = "0.00 USDT (0%)";
+    document.getElementById("pieSellLbl").textContent = "0.00 USDT (0%)";
+    document.getElementById("pieTransferLbl").textContent = "0.00 USDT (0%)";
+  } else {
+    const pBuy = (buyUsdt / totalVol) * 100;
+    const pSell = (sellUsdt / totalVol) * 100;
+    const pTrans = (transferUsdt / totalVol) * 100;
+    const s1 = pBuy;
+    const s2 = pBuy + pSell;
+    pieEl.style.background = `conic-gradient(var(--buy) 0% ${s1}%, var(--sell) ${s1}% ${s2}%, var(--transfer) ${s2}% 100%)`;
+    document.getElementById("pieBuyLbl").textContent = `${buyUsdt.toFixed(2)} USDT (${pBuy.toFixed(1)}%)`;
+    document.getElementById("pieSellLbl").textContent = `${sellUsdt.toFixed(2)} USDT (${pSell.toFixed(1)}%)`;
+    document.getElementById("pieTransferLbl").textContent = `${transferUsdt.toFixed(2)} USDT (${pTrans.toFixed(1)}%)`;
+  }
+
+  renderPLTable(list);
+  updateProfitLossMetrics(list);
 }
