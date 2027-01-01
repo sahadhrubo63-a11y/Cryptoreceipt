@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CryptoReceipt - Money Receipt &amp; Ledger System</title>
+  <meta name="description" content="Money Receipt &amp; Ledger System for managing crypto transactions, printable receipts, and profit/loss analytics.">
+  <meta property="og:title" content="CryptoReceipt">
+  <meta property="og:description" content="Money Receipt &amp; Ledger System for managing crypto transactions, printable receipts, and profit/loss analytics.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -153,6 +156,7 @@
               <label><input type="checkbox" id="chk_send" checked onchange="toggleAmountBoxes()"> 12. Sending Amount</label>
               <label><input type="checkbox" id="chk_receive" checked onchange="toggleAmountBoxes()"> 13. Receive Amount</label>
               <label><input type="checkbox" id="chk_exchange" checked onchange="toggleAmountBoxes()"> 14. Exchange Amount</label>
+              <label><input type="checkbox" id="chk_convertSend" checked onchange="toggleAmountBoxes()"> Convert &amp; Send Amount</label>
             </div>
 
             <div id="box_send" class="grid-4" style="margin-bottom:10px;">
@@ -169,11 +173,16 @@
               <div class="form-group"><label>Network Name</label><input id="f_recNetwork" placeholder="LTC / TRC20" oninput="updatePreview()"></div>
             </div>
 
-            <div id="box_exchange" class="grid-4">
+            <div id="box_exchange" class="grid-4" style="margin-bottom:10px;">
               <div class="form-group"><label>Exchange Amount</label><input type="number" step="any" id="f_exAmt" value="0" oninput="calcTotal()"></div>
               <div class="form-group"><label>Crypto Name</label><input id="f_exCrypto" placeholder="USDT / BTC" oninput="updatePreview()"></div>
               <div class="form-group"><label>Currency Name</label><input id="f_exCurrency" value="BDT" placeholder="BDT / USD" oninput="updatePreview()"></div>
               <div class="form-group"><label>Network Name</label><input id="f_exNetwork" placeholder="TRC20 / BEP20" oninput="updatePreview()"></div>
+            </div>
+
+            <div id="box_convertSend" class="grid-2">
+              <div class="form-group"><label>Convert &amp; Send Amount</label><input type="number" step="any" id="f_convSendAmt" value="0" oninput="updatePreview()"></div>
+              <div class="form-group"><label>Currency</label><input id="f_convSendCurrency" placeholder="BDT / USD" oninput="updatePreview()"></div>
             </div>
           </div>
 
