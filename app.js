@@ -104,12 +104,12 @@ function resetForm() {
     "f_receiverName", "f_receiverPlatform", "f_receiverIdVal",
     "f_sendCrypto", "f_sendCurrency", "f_sendNetwork",
     "f_recCrypto", "f_recCurrency", "f_recNetwork",
-    "f_exCrypto", "f_exNetwork", "f_payMethod", "f_payUid"
+    "f_exCrypto", "f_exNetwork", "f_convSendCurrency", "f_payMethod", "f_payUid"
   ].forEach((id) => {
     document.getElementById(id).value = "";
   });
   document.getElementById("f_exCurrency").value = "BDT";
-  ["f_sendAmt", "f_recAmt", "f_exAmt", "f_fee"].forEach((id) => {
+  ["f_sendAmt", "f_recAmt", "f_exAmt", "f_convSendAmt", "f_fee"].forEach((id) => {
     document.getElementById(id).value = "0";
   });
   calcTotal();
@@ -126,6 +126,7 @@ function toggleAmountBoxes() {
   document.getElementById("box_send").classList.toggle("hidden", !document.getElementById("chk_send").checked);
   document.getElementById("box_receive").classList.toggle("hidden", !document.getElementById("chk_receive").checked);
   document.getElementById("box_exchange").classList.toggle("hidden", !document.getElementById("chk_exchange").checked);
+  document.getElementById("box_convertSend").classList.toggle("hidden", !document.getElementById("chk_convertSend").checked);
   calcTotal();
 }
 
@@ -175,6 +176,9 @@ function getFormData() {
     exCrypto: document.getElementById("f_exCrypto").value,
     exCurrency: document.getElementById("f_exCurrency").value || "BDT",
     exNetwork: document.getElementById("f_exNetwork").value,
+    useConvSend: document.getElementById("chk_convertSend").checked,
+    convSendAmt: document.getElementById("f_convSendAmt").value,
+    convSendCurrency: document.getElementById("f_convSendCurrency").value,
     fee: fee.toFixed(2),
     total,
     payMethod: document.getElementById("f_payMethod").value,
@@ -233,6 +237,16 @@ function updatePreview(d = getFormData()) {
         <div class="kv-row"><span class="kv-key">Crypto Name</span><span class="kv-val">${d.exCrypto || "-"}</span></div>
         <div class="kv-row"><span class="kv-key">Currency Name</span><span class="kv-val">${d.exCurrency || "BDT"}</span></div>
         <div class="kv-row"><span class="kv-key">Network Name</span><span class="kv-val">${d.exNetwork || "-"}</span></div>
+      </div>
+    `;
+  }
+  if (d.useConvSend) {
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    html += `
+      <div class="amt-card">
+        <div class="amt-card-title">Convert &amp; Send Amount</div>
+        <div class="kv-row"><span class="kv-key">Amount</span><span class="kv-val">${esc(d.convSendAmt || "0")}</span></div>
+        <div class="kv-row"><span class="kv-key">Currency</span><span class="kv-val">${esc(d.convSendCurrency || "-")}</span></div>
       </div>
     `;
   }
