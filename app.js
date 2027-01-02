@@ -4,10 +4,12 @@ const KEYS = {
   RECORDS: "cr_records"
 };
 
-let profile = JSON.parse(localStorage.getItem(KEYS.PROFILE)) || {
+let profile = {
   officeName: "CryptoReceipt",
   officeAddr: "Khulna, Bangladesh",
-  avatar: ""
+  officeContact: "+8801407193581",
+  avatar: "",
+  ...(JSON.parse(localStorage.getItem(KEYS.PROFILE)) || {})
 };
 let records = JSON.parse(localStorage.getItem(KEYS.RECORDS)) || [];
 let tempAvatar = profile.avatar || "";
@@ -64,6 +66,22 @@ function applyProfile() {
   document.getElementById("set_officeName").value = profile.officeName;
   document.getElementById("set_officeAddr").value = profile.officeAddr;
 
+  const contactVal = (profile.officeContact ?? "").trim();
+  const contactInput = document.getElementById("set_officeContact");
+  const contactPreview = document.getElementById("p_officeContact");
+  if (contactInput) contactInput.value = contactVal;
+  if (contactPreview) {
+    if (contactVal) {
+      contactPreview.textContent = /^contact\s*:/i.test(contactVal)
+        ? contactVal
+        : `Contact: ${contactVal}`;
+      contactPreview.classList.remove("hidden");
+    } else {
+      contactPreview.textContent = "";
+      contactPreview.classList.add("hidden");
+    }
+  }
+
   const navAv = document.getElementById("navAvatar");
   const logoBox = document.getElementById("p_logoBox");
   if (profile.avatar) {
@@ -89,6 +107,7 @@ function previewAvatarUpload(e) {
 function saveProfile() {
   profile.officeName = document.getElementById("set_officeName").value.trim() || "CryptoReceipt";
   profile.officeAddr = document.getElementById("set_officeAddr").value.trim();
+  profile.officeContact = (document.getElementById("set_officeContact").value || "").trim();
   profile.avatar = tempAvatar;
   localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile));
   const np = document.getElementById("set_newPass").value;
@@ -418,17 +437,25 @@ function calcReceiptPL(r) {
   const buyPrice = parseFloat(r.buyPrice) || 0;
   const qty = parseFloat(r.exAmt) || 0;
   const fee = parseFloat(r.fee) || 0;
+  const savedTotal = parseFloat(r.total);
+  const savedConvTotal = parseFloat(r.convSendAmt);
+  const totalBuying =
+    !isNaN(savedTotal) && savedTotal > 0
+      ? savedTotal
+      : !isNaN(savedConvTotal) && savedConvTotal > 0
+        ? savedConvTotal
+        : (qty > 0 ? buyPrice * qty : buyPrice);
+  const hasFee = fee > 0;
   const hasSell = r.sellPrice !== undefined && r.sellPrice !== null && String(r.sellPrice).trim() !== "" && !isNaN(parseFloat(r.sellPrice));
   if (!hasSell) {
-    return { hasSell: false, buyPrice, sellPrice: null, qty, fee, profit: 0, pct: 0 };
+    return { hasSell: false, buyPrice, sellPrice: null, qty, fee, hasFee, totalBuying, totalSelling: null, profit: 0, pct: 0 };
   }
   const sellPrice = parseFloat(r.sellPrice);
-  const unitDiff = sellPrice - buyPrice;
-  const grossProfit = qty > 0 ? unitDiff * qty : unitDiff;
-  const profit = grossProfit - fee;
-  const costBasis = (qty > 0 ? buyPrice * qty : buyPrice) + fee;
+  const totalSelling = qty > 0 ? sellPrice * qty : sellPrice;
+  const profit = hasFee ? (totalSelling - totalBuying - fee) : (totalSelling - totalBuying);
+  const costBasis = hasFee ? (totalBuying + fee) : totalBuying;
   const pct = costBasis > 0 ? (profit / costBasis) * 100 : 0;
-  return { hasSell: true, buyPrice, sellPrice, qty, fee, profit, pct };
+  return { hasSell: true, buyPrice, sellPrice, qty, fee, hasFee, totalBuying, totalSelling, profit, pct };
 }
 
 function onSellPriceInput(receiptId, inputEl) {
@@ -439,9 +466,13 @@ function onSellPriceInput(receiptId, inputEl) {
 
   const res = calcReceiptPL(r);
   const curr = r.totalCurrency || r.convSendCurrency || "BDT";
+  const totalSellCell = document.getElementById("pl_total_sell_" + receiptId);
   const valCell = document.getElementById("pl_val_" + receiptId);
   const pctCell = document.getElementById("pl_pct_" + receiptId);
 
+  if (totalSellCell) {
+    totalSellCell.textContent = res.hasSell ? `${res.totalSelling.toFixed(2)} ${curr}` : "-";
+  }
   if (valCell) {
     if (!res.hasSell) {
       valCell.textContent = "-";
@@ -540,7 +571,7 @@ function renderPLTable(list) {
   }
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="${hasAnyFee ? 9 : 8}" style="text-align:center;color:#6b7280;">No receipts found for this period.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${hasAnyFee ? 11 : 10}" style="text-align:center;color:#6b7280;">No receipts found for this period.</td></tr>`;
     return;
   }
 
@@ -549,13 +580,14 @@ function renderPLTable(list) {
     const curr = escHtml(r.totalCurrency || r.convSendCurrency || "BDT");
     const safeId = escHtml(r.receiptId);
     const sellVal = res.hasSell ? escHtml(r.sellPrice) : "";
+    const totalSellText = res.hasSell ? `${res.totalSelling.toFixed(2)} ${curr}` : "-";
     const plText = res.hasSell ? `${res.profit >= 0 ? "+" : ""}${res.profit.toFixed(2)} ${curr}` : "-";
     const plCls = res.hasSell ? (res.profit >= 0 ? "pl-pos" : "pl-neg") : "";
     const pctHtml = res.hasSell
       ? `<span class="pl-pct-badge ${res.pct >= 0 ? "pos" : "neg"}">${res.pct >= 0 ? "+" : ""}${res.pct.toFixed(2)}%</span>`
       : '<span class="pl-pct-badge">0.00%</span>';
     const feeCell = hasAnyFee
-      ? `<td>${res.fee > 0 ? `${res.fee.toFixed(2)} BDT` : ""}</td>`
+      ? `<td>${res.hasFee ? `${res.fee.toFixed(2)} BDT` : ""}</td>`
       : "";
 
     return `
@@ -564,8 +596,10 @@ function renderPLTable(list) {
         <td>${escHtml(r.date || "-")}</td>
         <td><span class="badge badge-${escHtml(r.type)}">${escHtml(r.type)}</span></td>
         <td>${res.qty.toFixed(2)} USDT</td>
-        <td><b>${res.buyPrice.toFixed(2)} ${curr}</b></td>
+        <td>${res.buyPrice.toFixed(2)} ${curr}</td>
+        <td><b>${res.totalBuying.toFixed(2)} ${curr}</b></td>
         <td><input type="number" step="any" class="pl-sell-input" value="${sellVal}" placeholder="Sell price" oninput="onSellPriceInput('${safeId}', this)"></td>
+        <td><b id="pl_total_sell_${safeId}">${totalSellText}</b></td>
         ${feeCell}
         <td id="pl_val_${safeId}" class="${plCls}">${plText}</td>
         <td id="pl_pct_${safeId}">${pctHtml}</td>
